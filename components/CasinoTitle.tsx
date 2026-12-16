@@ -121,7 +121,7 @@ export const CasinoTitle: React.FC<CasinoTitleProps> = ({
     return (
       <div className={`inline-flex items-center gap-2 select-none ${className}`}>
         <CrownSpadeCrest idPrefix="gc-compact-crest" className="w-7 h-6 shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.28)]" />
-        <p className="font-logo gc-title-foil-compact font-bold text-[18px] tracking-[0.11em] uppercase m-0 whitespace-nowrap leading-none">
+        <p className="font-logo gc-title-foil-compact font-bold text-[15px] sm:text-[18px] tracking-[0.07em] sm:tracking-[0.11em] uppercase m-0 whitespace-nowrap leading-none">
           <span className="text-[1.14em]">G</span>rammar{' '}
           <span className="text-[1.14em]">C</span>asino
         </p>

@@ -45,12 +45,12 @@ export function PhoneJoin({
     <>
       <div className="game-container min-h-[100dvh] text-gc-ink flex justify-center">
         <div className="w-full max-w-md min-h-[100dvh] flex flex-col px-[22px] pt-5 pb-7 animate-gc-slide-up">
-          <div className="flex items-center justify-between mb-6">
-            <CasinoTitle variant="compact" />
+          <div className="flex items-center justify-between gap-2 mb-6">
+            <CasinoTitle variant="compact" className="min-w-0" />
             <button
               type="button"
               onClick={onToggleTheme}
-              className="w-11 h-11 rounded-gc-sm grid place-items-center bg-gc-line/[0.07] border border-gc-line/[0.12] text-gc-quiet cursor-pointer"
+              className="w-11 h-11 shrink-0 rounded-gc-sm grid place-items-center bg-gc-line/[0.07] border border-gc-line/[0.12] text-gc-quiet cursor-pointer"
               aria-label={isDarkMode ? 'Switch to the light theme' : 'Switch to the dark theme'}
             >
               {isDarkMode ? <Sun className="w-[18px] h-[18px]" aria-hidden="true" /> : <Moon className="w-[18px] h-[18px]" aria-hidden="true" />}
