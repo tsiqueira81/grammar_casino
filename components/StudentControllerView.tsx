@@ -8,19 +8,23 @@ import { PhoneResults } from './phone/PhoneResults';
 import { PhoneGameOver } from './phone/PhoneGameOver';
 import { plainDescriptionOf } from '../game/powerUpCatalog';
 import { settlePendingBet, type PendingBet } from '../game/presence';
-import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { keepFieldInView } from '../utils/answerInputProps';
 import { POWERUP_COST, POWER_UPS } from '../constants';
 import { getRandomCharacterAvatar } from '../utils/characterAvatars';
-import { PlayerAvatar, CharacterPickerPanel } from './PlayerAvatar';
+import { PlayerAvatar } from './PlayerAvatar';
 import { Bet, PowerUpKey, QuestionType, SoundEffect, WheelItem } from '../types';
 import { PlayerViewPayload, StudentIntent, isBetCompleteForQuestionType, isValidKeyWordTransformationPhrase } from '../utils/multiplayerProtocol';
 import { StudentRoomController } from '../services/multiplayerService';
-import WheelModal from './WheelModal';
+const WheelModal = lazy(() => import('./WheelModal'));
 import { StudentRoundTimerBar, useTurnCountdown } from './TurnTimer';
 import { haptic, hapticsEnabled } from '../utils/haptics';
 import { t } from '../strings/en';
-import PowerUpSheet, { type PowerUpSheetInfo } from './PowerUpSheet';
+import type { PowerUpSheetInfo } from './PowerUpSheet';
+const PowerUpSheet = lazy(() => import('./PowerUpSheet'));
+const CharacterPickerPanel = lazy(() =>
+  import('./PlayerAvatar').then((module) => ({ default: module.CharacterPickerPanel })),
+);
 import { PowerUpIcon } from './PowerUpIcon';
 import { GameGlyph } from './GameIcons';
 import { SpecialHandCrest, resolveSpecialHandKey } from './SpecialHandCrest';
@@ -900,15 +904,17 @@ export const StudentControllerView: React.FC<StudentControllerViewProps> = ({
                 Done
               </button>
             </div>
-            <CharacterPickerPanel
-              value={view.me.avatar}
-              onChange={(av) => {
-                sendIntent({ type: 'UPDATE_PROFILE', avatar: av });
-              }}
-              playerName={view.me.name}
-              playSound={playSound}
-              compact
-            />
+            <Suspense fallback={null}>
+              <CharacterPickerPanel
+                value={view.me.avatar}
+                onChange={(av) => {
+                  sendIntent({ type: 'UPDATE_PROFILE', avatar: av });
+                }}
+                playerName={view.me.name}
+                playSound={playSound}
+                compact
+              />
+            </Suspense>
           </div>
         </div>
       )}
@@ -1302,15 +1308,17 @@ export const StudentControllerView: React.FC<StudentControllerViewProps> = ({
 
       {/* Wheel of Fortune on the student's phone */}
       {view.pendingWheelSpin && (
-        <WheelModal
-          player={view.me}
-          forcedItemId={view.pendingWheelItemId}
-          onClose={() => {}}
-          onApplyResult={(item: WheelItem) => {
-            sendIntent({ type: 'APPLY_WHEEL_RESULT', itemId: item.id });
-          }}
-          playSound={playSound}
-        />
+        <Suspense fallback={null}>
+          <WheelModal
+            player={view.me}
+            forcedItemId={view.pendingWheelItemId}
+            onClose={() => {}}
+            onApplyResult={(item: WheelItem) => {
+              sendIntent({ type: 'APPLY_WHEEL_RESULT', itemId: item.id });
+            }}
+            playSound={playSound}
+          />
+        </Suspense>
       )}
 
       {/* Power-up news for this player (package S5): toasts that stack and fade, never blocking */}
@@ -1336,7 +1344,11 @@ export const StudentControllerView: React.FC<StudentControllerViewProps> = ({
           );
         })}
       </div>
-      {sheet && <PowerUpSheet info={sheet} onClose={() => setSheet(null)} />}
+      {sheet && (
+        <Suspense fallback={null}>
+          <PowerUpSheet info={sheet} onClose={() => setSheet(null)} />
+        </Suspense>
+      )}
     </div>
   );
 };
