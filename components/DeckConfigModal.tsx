@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { PowerUpKey, SoundEffect } from '../types';
 import { POWER_UPS } from '../constants';
 import PowerUpTooltip from './PowerUpTooltip';
+import { PowerUpIcon } from './PowerUpIcon';
+import { GameGlyph } from './GameIcons';
 import ActionButton from './ActionButton';
 import TextInput from './TextInput';
 import { DECK_PRESETS, matchingPreset } from '../game/powerUpCatalog';
@@ -80,7 +82,7 @@ export const DeckConfigModal: React.FC<DeckConfigModalProps> = ({
           <div className="bg-amber-50/90 dark:bg-[#0a1f14] px-5 py-4 border-b border-[#ca8a04]/30 flex flex-wrap items-center justify-between gap-3 relative">
             <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#fef08a] to-transparent opacity-60"></div>
             <div className="flex items-center gap-3">
-              <span className="text-3xl filter drop-shadow">🎴</span>
+              <GameGlyph name="deckCards" className="w-9 h-9 filter drop-shadow" />
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-xl sm:text-2xl font-sans text-[#ca8a04] dark:text-[#fef08a] font-black uppercase tracking-wider">
@@ -114,7 +116,7 @@ export const DeckConfigModal: React.FC<DeckConfigModalProps> = ({
               <TextInput
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="🔍 Search power-ups..."
+                placeholder="Search power-ups..."
                 className="w-full !py-1.5 !px-3 text-xs !bg-white dark:!bg-[#0a1f14]"
               />
             </div>
@@ -135,24 +137,26 @@ export const DeckConfigModal: React.FC<DeckConfigModalProps> = ({
               <button
                 type="button"
                 onClick={() => { if (playSound) playSound('click'); setFilterType('targeted'); }}
-                className={`px-3 py-1 rounded-full font-sans font-bold transition-all ${
+                className={`px-3 py-1 rounded-full font-sans font-bold inline-flex items-center gap-1.5 transition-all ${
                   filterType === 'targeted'
                     ? 'bg-purple-600 text-white shadow-sm'
                     : 'bg-white dark:bg-[#0a1f14] text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 border border-slate-200 dark:border-slate-700'
                 }`}
               >
-                🎯 Targeted ({allPowerUpKeys.filter(k => POWER_UPS[k].requiresTarget).length})
+                <GameGlyph name="target" className="w-3.5 h-3.5" />
+                Targeted ({allPowerUpKeys.filter(k => POWER_UPS[k].requiresTarget).length})
               </button>
               <button
                 type="button"
                 onClick={() => { if (playSound) playSound('click'); setFilterType('solo'); }}
-                className={`px-3 py-1 rounded-full font-sans font-bold transition-all ${
+                className={`px-3 py-1 rounded-full font-sans font-bold inline-flex items-center gap-1.5 transition-all ${
                   filterType === 'solo'
                     ? 'bg-purple-600 text-white shadow-sm'
                     : 'bg-white dark:bg-[#0a1f14] text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 border border-slate-200 dark:border-slate-700'
                 }`}
               >
-                ⚡ Self / Passive ({allPowerUpKeys.filter(k => !POWER_UPS[k].requiresTarget).length})
+                <GameGlyph name="selfBolt" className="w-3.5 h-3.5" />
+                Self / Passive ({allPowerUpKeys.filter(k => !POWER_UPS[k].requiresTarget).length})
               </button>
             </div>
 
@@ -215,7 +219,7 @@ export const DeckConfigModal: React.FC<DeckConfigModalProps> = ({
           <div className="p-4 sm:p-5 overflow-y-auto flex-1 modal-content-scroll max-h-[62vh]">
             {filteredKeys.length === 0 ? (
               <div className="text-center py-12 text-slate-500 dark:text-slate-400 font-sans">
-                <span className="text-3xl block mb-2">🔍</span>
+                <GameGlyph name="search" className="w-9 h-9 mx-auto mb-2" />
                 <p>No power-ups matching "{searchQuery}"</p>
               </div>
             ) : (
@@ -239,8 +243,8 @@ export const DeckConfigModal: React.FC<DeckConfigModalProps> = ({
                         <div className="flex items-start justify-between gap-2 mb-1.5">
                           <div className="flex items-center gap-2 min-w-0">
                             <PowerUpTooltip powerUpKey={key} placement="top">
-                              <span className="text-2xl filter drop-shadow hover:scale-115 transition-transform flex-shrink-0 cursor-help">
-                                {p.icon}
+                              <span className="filter drop-shadow hover:scale-110 transition-transform flex-shrink-0 cursor-help inline-flex">
+                                <PowerUpIcon powerUpKey={key} size="md" />
                               </span>
                             </PowerUpTooltip>
                             <span className="font-sans font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
@@ -268,8 +272,9 @@ export const DeckConfigModal: React.FC<DeckConfigModalProps> = ({
 
                       {/* Bottom status indicator */}
                       <div className="mt-2.5 pt-1.5 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-[10px]">
-                        <span className={`font-sans tabular-nums font-semibold ${p.requiresTarget ? 'text-amber-700 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'}`}>
-                          {p.requiresTarget ? '🎯 Targeted' : '⚡ Self / Passive'}
+                        <span className={`font-sans tabular-nums font-semibold inline-flex items-center gap-1 ${p.requiresTarget ? 'text-amber-700 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'}`}>
+                          <GameGlyph name={p.requiresTarget ? 'target' : 'selfBolt'} className="w-3 h-3" />
+                          {p.requiresTarget ? 'Targeted' : 'Self / Passive'}
                         </span>
                         <span className={`font-bold ${isSelected ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`}>
                           {isSelected ? 'Active' : 'Excluded'}

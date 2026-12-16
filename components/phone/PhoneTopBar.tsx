@@ -4,6 +4,7 @@ import React from 'react';
 import { PlayerAvatar } from '../PlayerAvatar';
 import { PlayerViewPayload } from '../../utils/multiplayerProtocol';
 import { LogOut, Settings as SettingsIcon } from 'lucide-react';
+import { GameGlyph } from '../GameIcons';
 
 export interface PhoneTopBarProps {
   setShowAvatarPicker: React.Dispatch<React.SetStateAction<boolean>>;
@@ -49,8 +50,9 @@ export function PhoneTopBar({
 
         <div className="flex items-center gap-2 shrink-0">
           {view.me.winStreak > 1 && (
-            <span className="h-8 px-2.5 rounded-full bg-gc-gold/15 text-gc-money text-gc-small font-bold tabular-nums inline-flex items-center" title={`${view.me.winStreak} wins in a row`}>
-              🔥 {view.me.winStreak}
+            <span className="h-8 px-2.5 rounded-full bg-gc-gold/15 text-gc-money text-gc-small font-bold tabular-nums inline-flex items-center gap-1" title={`${view.me.winStreak} wins in a row`}>
+              <GameGlyph name="streakFlame" className="w-4 h-4" />
+              <span>{view.me.winStreak}</span>
             </span>
           )}
           <div className="h-9 px-3 rounded-full bg-gc-line/[0.07] border border-gc-line/[0.12] inline-flex items-center text-gc-body font-extrabold text-gc-money tabular-nums">

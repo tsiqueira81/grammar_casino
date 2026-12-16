@@ -7,6 +7,7 @@ import ActionButton from './ActionButton';
 import { PlayerAvatar } from './PlayerAvatar';
 import { Check, Copy, Lock, LockOpen, Smartphone, X } from 'lucide-react';
 import { lobbyTipAt, missingFromClass } from '../game/classList';
+import { GameGlyph } from './GameIcons';
 
 interface MultiplayerLobbyModalProps {
   isOpen: boolean;
@@ -169,7 +170,9 @@ export const MultiplayerLobbyModal: React.FC<MultiplayerLobbyModalProps> = ({
 
         {!roomCode ? (
           <div className="gc-surface rounded-gc-lg p-6 sm:p-8 text-center space-y-4">
-            <div className="text-[48px] leading-none" aria-hidden="true">📱</div>
+            <div className="flex justify-center" aria-hidden="true">
+              <GameGlyph name="phoneDevice" className="w-14 h-14" />
+            </div>
             <div className="max-w-md mx-auto space-y-2">
               <h3 className="text-gc-lead font-bold text-gc-ink">Open a live room</h3>
               <p className="text-gc-body text-gc-quiet leading-relaxed">

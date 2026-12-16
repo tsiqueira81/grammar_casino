@@ -6,6 +6,8 @@ import PowerUpTooltip from '../PowerUpTooltip';
 import { HINT_COST, POWERUP_COST } from '../../constants';
 import { isValidKeyWordTransformationPhrase } from '../../utils/multiplayerProtocol';
 import { isOptionType, isWordAnswerType } from '../../game/questionTypes';
+import { PowerUpIcon } from '../PowerUpIcon';
+import { GameGlyph } from '../GameIcons';
 
 export interface BetCardSideProps {
   onGetHint: (playerId: number) => void;
@@ -68,7 +70,9 @@ export function BetCardSide({
             disabled={player.money < HINT_COST || !!hint || isBlocked}
             className="w-full flex items-center gap-3 p-3.5 rounded-gc bg-gc-line/[0.06] border border-gc-line/[0.12] text-gc-ink text-left transition-colors hover:border-gc-line/30 cursor-pointer disabled:cursor-not-allowed disabled:opacity-55 focus:outline-none focus-visible:ring-4 focus-visible:ring-gc-turn/40"
           >
-            <span className="w-10 h-10 rounded-gc-sm bg-gc-info/15 grid place-items-center text-xl shrink-0" aria-hidden="true">💡</span>
+            <span className="w-10 h-10 rounded-gc-sm bg-gc-info/15 grid place-items-center shrink-0" aria-hidden="true">
+              <GameGlyph name="hintBulb" className="w-6 h-6" />
+            </span>
             <span className="min-w-0">
               <span className="block text-gc-body font-bold">Croupier's whisper</span>
               <span className="block text-gc-small text-gc-quiet">A small grammar clue</span>
@@ -88,6 +92,7 @@ export function BetCardSide({
           )}
 
           <PowerUpTooltip
+            powerUpKey={isSilenced ? 'SILENCER' : undefined}
             icon={isSilenced ? "🤐" : "🃏"}
             name={isSilenced ? "Silenced" : "Draw a power-up"}
             description={isSilenced ? "You are silenced this round and cannot draw or use power-ups." : "Draw a random power-up card to gain an edge or disrupt rivals."}
@@ -101,7 +106,9 @@ export function BetCardSide({
               className="w-full flex items-center gap-3 p-3.5 rounded-gc bg-gc-line/[0.06] border border-gc-line/[0.12] text-gc-ink text-left transition-colors hover:border-gc-line/30 cursor-pointer disabled:cursor-not-allowed disabled:opacity-55 focus:outline-none focus-visible:ring-4 focus-visible:ring-gc-turn/40"
               title={isSilenced ? "You are silenced this round" : undefined}
             >
-              <span className="w-10 h-10 rounded-gc-sm bg-purple-500/15 grid place-items-center text-xl shrink-0" aria-hidden="true">{isSilenced ? '🤐' : '🃏'}</span>
+              <span className="w-10 h-10 rounded-gc-sm bg-purple-500/15 grid place-items-center shrink-0" aria-hidden="true">
+                {isSilenced ? <PowerUpIcon powerUpKey="SILENCER" size="sm" /> : <GameGlyph name="mysteryCard" className="w-6 h-6" />}
+              </span>
               <span className="min-w-0">
                 <span className="block text-gc-body font-bold">
                   {isSilenced ? 'Silenced' : powerUpUsedThisRound ? 'Power-up drawn' : 'Draw a power-up'}

@@ -8,6 +8,8 @@ import { PlayerViewPayload, StudentIntent } from '../../utils/multiplayerProtoco
 import { AlertTriangle, Check, Lightbulb, Sparkles, X } from 'lucide-react';
 import { isOptionType, isTypedAnswerType } from '../../game/questionTypes';
 import { WordTilePicker } from '../NewFormatSentence';
+import { PowerUpIcon } from '../PowerUpIcon';
+import { FormatIcon, GameGlyph } from '../GameIcons';
 
 export interface PhoneAnswerProps {
   view: PlayerViewPayload;
@@ -181,8 +183,9 @@ export function PhoneAnswer({
                         <div className="flex items-center justify-between gap-2 mb-1.5">
                           <label htmlFor="gc-phone-correction" className="block text-gc-small font-bold text-gc-ink">
                             {hasDoubleOrNothing ? (
-                              <span className="text-amber-600 dark:text-amber-400 font-extrabold">
-                                🎲 Double or Nothing: correction required for 3× win
+                              <span className="text-amber-600 dark:text-amber-400 font-extrabold inline-flex items-center gap-1.5">
+                                <PowerUpIcon powerUpKey="DOUBLE_OR_NOTHING" size="xs" />
+                                <span>Double or Nothing: correction required for 3× win</span>
                               </span>
                             ) : (
                               'Bonus: write the corrected sentence'
@@ -244,8 +247,9 @@ export function PhoneAnswer({
                           Do not type personal information.
                         </p>
                         {hasDoubleOrNothing && !localBet.userCorrection?.trim() && (
-                          <p className="mt-1.5 text-gc-cap font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-gc-sm px-2.5 py-1.5">
-                            ⚠️ Heads up: With Double or Nothing active, locking in Flawed without a valid correction results in a −1.5× loss.
+                          <p className="mt-1.5 text-gc-cap font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-gc-sm px-2.5 py-1.5 flex items-center gap-1.5">
+                            <GameGlyph name="warning" className="w-4 h-4" />
+                            <span>Heads up: With Double or Nothing active, locking in Flawed without a valid correction results in a −1.5× loss.</span>
                           </p>
                         )}
                       </div>
@@ -315,7 +319,10 @@ export function PhoneAnswer({
                             </span>
                           </span>
                           {isEliminatedOpt ? (
-                            <span className="text-gc-cap font-bold px-2.5 py-1 rounded-full bg-gc-loss/15 text-gc-loss shrink-0">✂️ Cut</span>
+                            <span className="text-gc-cap font-bold pl-1 pr-2.5 py-0.5 rounded-full bg-gc-loss/15 text-gc-loss shrink-0 inline-flex items-center gap-1">
+                              <PowerUpIcon powerUpKey="SCALPEL" size="xs" />
+                              <span>Cut</span>
+                            </span>
                           ) : isDoubleStacked ? (
                             <span className="text-gc-cap font-bold px-2.5 py-1 rounded-full bg-gc-gold text-gc-on-gold shrink-0">2×</span>
                           ) : null}
@@ -354,8 +361,8 @@ export function PhoneAnswer({
                   <div className="space-y-2.5">
                     {qType === 'wordFormation' && view.sentence?.baseWord && (
                       <div className="px-4 py-3 rounded-gc bg-gc-gold/10 border border-gc-gold/40 flex items-center justify-between gap-2">
-                        <span className="text-gc-small font-bold text-gc-ink flex items-center gap-1.5">
-                          <span aria-hidden="true">🧬</span>
+                        <span className="text-gc-small font-bold text-gc-ink flex items-center gap-2">
+                          <FormatIcon format="wordFormation" className="w-5 h-5" />
                           Change the form of this word
                         </span>
                         <span className="px-3 py-0.5 rounded-full bg-gc-gold text-gc-on-gold font-extrabold text-gc-small tracking-wider">

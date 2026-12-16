@@ -7,6 +7,8 @@ import { Player, Bet, SoundEffect } from '../../types';
 import ActionButton from '../ActionButton';
 import TextInput from '../TextInput';
 import { QuickChipTray, WagerChipsDisplay } from '../ChipStacks';
+import { PowerUpIcon } from '../PowerUpIcon';
+import { GameGlyph } from '../GameIcons';
 
 export interface BetBinaryAnswerProps {
   highlightAnswerMissing: boolean;
@@ -132,14 +134,14 @@ export function BetBinaryAnswer({
         </div>
 
         {isBetCapped && (
-          <div className="text-gc-small font-semibold text-gc-money flex items-center gap-1.5 px-3 py-2 bg-gc-gold/15 rounded-gc-sm">
-            <span>🧢</span>
+          <div className="text-gc-small font-semibold text-gc-money flex items-center gap-2 px-3 py-2 bg-gc-gold/15 rounded-gc-sm">
+            <PowerUpIcon powerUpKey="BET_CAP" size="xs" />
             <span>Bet cap: you can bet up to ${effectiveBetCap} this hand.</span>
           </div>
         )}
         {isHighRoller && (
-          <div className="text-gc-small font-semibold text-gc-loss flex items-center gap-1.5 px-3 py-2 bg-gc-loss/15 rounded-gc-sm">
-            <span>🔥</span>
+          <div className="text-gc-small font-semibold text-gc-loss flex items-center gap-2 px-3 py-2 bg-gc-loss/15 rounded-gc-sm">
+            <PowerUpIcon powerUpKey="HIGH_ROLLER" size="xs" />
             <span>High roller: you must bet at least ${effectiveMinBet.toLocaleString()} (half your balance).</span>
           </div>
         )}
@@ -168,8 +170,9 @@ export function BetBinaryAnswer({
             <div className="flex items-center justify-between mb-1.5">
               <label className="block text-gc-small font-bold text-gc-ink">
                 {hasDoubleOrNothing ? (
-                  <span className="text-amber-600 dark:text-amber-400 font-extrabold">
-                    🎲 Double or Nothing: correction required for 3× win
+                  <span className="text-amber-600 dark:text-amber-400 font-extrabold inline-flex items-center gap-1.5">
+                    <PowerUpIcon powerUpKey="DOUBLE_OR_NOTHING" size="xs" />
+                    <span>Double or Nothing: correction required for 3× win</span>
                   </span>
                 ) : (
                   'Bonus: write the corrected sentence'
@@ -223,8 +226,9 @@ export function BetBinaryAnswer({
               }`}
             />
             {hasDoubleOrNothing && !bet?.userCorrection?.trim() && (
-              <p className="mt-1.5 text-gc-cap font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-gc-sm px-2.5 py-1.5">
-                ⚠️ Heads up: With Double or Nothing active, choosing Flawed without a valid correction results in a −1.5× loss.
+              <p className="mt-1.5 text-gc-cap font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-gc-sm px-2.5 py-1.5 flex items-center gap-1.5">
+                <GameGlyph name="warning" className="w-4 h-4" />
+                <span>Heads up: With Double or Nothing active, choosing Flawed without a valid correction results in a −1.5× loss.</span>
               </p>
             )}
          </div>

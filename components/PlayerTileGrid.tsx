@@ -1,7 +1,9 @@
 import React from 'react';
 import { Check, Clock, Snowflake, X } from 'lucide-react';
-import { Player } from '../types';
+import { Player, type PowerUpKey } from '../types';
 import { PlayerAvatar } from './PlayerAvatar';
+import { PowerUpIcon } from './PowerUpIcon';
+import { GameGlyph } from './GameIcons';
 
 // Compact projector view for single-screen play: one small tile per player.
 // Picks are never shown on a tile, so players can't copy each other from the board;
@@ -12,7 +14,7 @@ export type SeatStatus = 'waiting' | 'turn' | 'placed' | 'locked' | 'frozen' | '
 export interface PlayerTile {
   player: Player;
   status: SeatStatus;
-  badges: { icon: string; label: string }[];
+  badges: { icon: string; label: string; powerUpKey?: PowerUpKey }[];
 }
 
 interface PlayerTileGridProps {
@@ -143,7 +145,7 @@ const PlayerTileGrid: React.FC<PlayerTileGridProps> = ({ tiles, openPlayerId, on
                 title={`${player.winStreak} hands won in a row!`}
                 className="absolute top-2 right-2 px-1.5 py-0.5 rounded-full bg-amber-400/25 border border-amber-400/70 text-gc-money text-[11px] font-black tabular-nums leading-none flex items-center gap-0.5 shadow-sm"
               >
-                <span aria-hidden="true">🔥</span>
+                <GameGlyph name="streakFlame" className="w-3.5 h-3.5" />
                 <span>{player.winStreak}×</span>
               </span>
             )}
@@ -188,17 +190,17 @@ const PlayerTileGrid: React.FC<PlayerTileGridProps> = ({ tiles, openPlayerId, on
               {/* Tactile corner status badge on avatar */}
               {isFrozen ? (
                 <span
-                  className="absolute -bottom-1 -right-1 z-20 w-6 h-6 rounded-full bg-cyan-400 text-slate-950 border-2 border-gc-card grid place-items-center text-xs shadow-md"
+                  className="absolute -bottom-1 -right-1 z-20 w-6 h-6 rounded-full bg-cyan-950 border-2 border-cyan-300 grid place-items-center shadow-md"
                   aria-hidden="true"
                 >
-                  ❄️
+                  <GameGlyph name="frostCrystal" className="w-3.5 h-3.5" />
                 </span>
               ) : hasShield ? (
                 <span
-                  className="absolute -bottom-1 -right-1 z-20 w-6 h-6 rounded-full bg-amber-300 text-slate-950 border-2 border-gc-card grid place-items-center text-xs shadow-md"
+                  className="absolute -bottom-1 -right-1 z-20 w-6 h-6 rounded-full bg-[#06221a] border-2 border-gc-gold grid place-items-center shadow-md"
                   aria-hidden="true"
                 >
-                  🛡️
+                  <GameGlyph name="shieldBadge" className="w-3.5 h-3.5" />
                 </span>
               ) : hasBetIn ? (
                 <span
@@ -231,9 +233,9 @@ const PlayerTileGrid: React.FC<PlayerTileGridProps> = ({ tiles, openPlayerId, on
                   <span
                     key={j}
                     title={b.label}
-                    className={`${projectorMode ? 'text-lg px-2 py-1' : 'text-base px-1.5 py-1'} leading-none rounded-md bg-gc-line/[0.1] border border-gc-line/[0.18]`}
+                    className={`${projectorMode ? 'px-1.5 py-1' : 'px-1 py-0.5'} inline-flex items-center justify-center leading-none rounded-md bg-gc-line/[0.1] border border-gc-line/[0.18]`}
                   >
-                    {b.icon}
+                    <PowerUpIcon powerUpKey={b.powerUpKey} fallbackIcon={b.icon} size={projectorMode ? 'sm' : 'xs'} />
                   </span>
                 ))}
               </span>

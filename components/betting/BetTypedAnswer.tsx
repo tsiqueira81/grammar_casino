@@ -8,6 +8,8 @@ import ActionButton from '../ActionButton';
 import TextInput from '../TextInput';
 import { QuickChipTray, WagerChipsDisplay } from '../ChipStacks';
 import { WordTilePicker } from '../NewFormatSentence';
+import { PowerUpIcon } from '../PowerUpIcon';
+import { FormatIcon } from '../GameIcons';
 
 export interface BetTypedAnswerProps {
   questionType: QuestionType;
@@ -79,7 +81,7 @@ export function BetTypedAnswer({
       {questionType === 'wordFormation' && baseWord && (
         <div className="p-3.5 rounded-gc bg-gc-gold/10 border border-gc-gold/40 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span aria-hidden="true">🧬</span>
+            <FormatIcon format="wordFormation" className="w-6 h-6" />
             <span className="text-gc-small font-bold text-gc-ink">
               Change the form of this word
             </span>
@@ -92,7 +94,7 @@ export function BetTypedAnswer({
       {questionType === 'keyWordTransformation' && baseWord && (
         <div className="p-3.5 rounded-gc bg-gc-gold/10 border border-gc-gold/40 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span aria-hidden="true">🔑</span>
+            <FormatIcon format="keyWordTransformation" className="w-6 h-6" />
             <div>
               <div className="text-gc-small font-bold text-gc-ink">
                 Key word (don't change it)
@@ -109,8 +111,8 @@ export function BetTypedAnswer({
       )}
       {scalpelHint?.clozeMask && (
         <div className="p-3.5 rounded-gc bg-gc-info/10 border border-gc-info/35 flex items-center justify-between gap-2 text-gc-small text-gc-ink">
-          <span className="font-bold flex items-center gap-1.5">
-            <span aria-hidden="true">✂️</span>
+          <span className="font-bold flex items-center gap-2">
+            <PowerUpIcon powerUpKey="SCALPEL" size="xs" />
             <span>Scalpel clue</span>
           </span>
           <span className="tabular-nums font-extrabold text-gc-body px-3 py-0.5 rounded-full bg-gc-info/15 text-gc-info tracking-wider">
@@ -128,8 +130,8 @@ export function BetTypedAnswer({
         return (
           <div className={`p-4 sm:p-5 rounded-gc bg-indigo-500/[0.07] border border-indigo-500/30 dark:border-indigo-300/30 space-y-3 ${highlightAnswerMissing || isUnchangedBaseWord || isInvalidKwtPhrase ? 'ring-2 ring-rose-500' : ''}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-gc-small font-bold text-gc-ink flex items-center gap-1.5">
-                <span aria-hidden="true">⚖️</span>
+              <span className="text-gc-small font-bold text-gc-ink flex items-center gap-2">
+                <PowerUpIcon powerUpKey="SPLIT_BET" size="xs" />
                 <span>
                   {questionType === 'keyWordTransformation'
                     ? 'Split bet: one answer (all of it) or two answers (half each)'
@@ -217,14 +219,8 @@ export function BetTypedAnswer({
       })() : (
         <div className={`p-4 rounded-gc bg-gc-line/[0.04] border border-gc-line/[0.12] space-y-2.5 ${highlightAnswerMissing || isUnchangedBaseWord || isInvalidKwtPhrase ? 'ring-2 ring-rose-500 !border-rose-500' : ''}`}>
           <div className="flex items-center justify-between gap-2">
-            <label className="text-gc-small font-bold text-gc-ink flex items-center gap-1.5">
-              <span>
-                {questionType === 'keyWordTransformation'
-                  ? '🔑'
-                  : questionType === 'wordFormation'
-                    ? '🧬'
-                    : '✍️'}
-              </span>
+            <label className="text-gc-small font-bold text-gc-ink flex items-center gap-2">
+              <FormatIcon format={questionType} className="w-5 h-5" />
               <span>
                 {questionType === 'keyWordTransformation'
                   ? `Fill the gap using ${(baseWord || 'KEY').toUpperCase()}`
@@ -340,14 +336,14 @@ export function BetTypedAnswer({
         </div>
 
         {isBetCapped && (
-          <div className="text-gc-small font-semibold text-gc-money flex items-center gap-1.5 px-3 py-2 bg-gc-gold/15 rounded-gc-sm">
-            <span>🧢</span>
+          <div className="text-gc-small font-semibold text-gc-money flex items-center gap-2 px-3 py-2 bg-gc-gold/15 rounded-gc-sm">
+            <PowerUpIcon powerUpKey="BET_CAP" size="xs" />
             <span>Bet cap: you can bet up to ${effectiveBetCap} this hand.</span>
           </div>
         )}
         {isHighRoller && (
-          <div className="text-gc-small font-semibold text-gc-loss flex items-center gap-1.5 px-3 py-2 bg-gc-loss/15 rounded-gc-sm">
-            <span>🔥</span>
+          <div className="text-gc-small font-semibold text-gc-loss flex items-center gap-2 px-3 py-2 bg-gc-loss/15 rounded-gc-sm">
+            <PowerUpIcon powerUpKey="HIGH_ROLLER" size="xs" />
             <span>High roller: you must bet at least ${effectiveMinBet.toLocaleString()} (half your balance).</span>
           </div>
         )}

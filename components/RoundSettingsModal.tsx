@@ -6,6 +6,7 @@ import { Settings, CEFRLevel, SoundEffect, ChallengeFormat, QuestionType } from 
 import { RANDOM_THEME, isRandomTheme, newThemeSeed } from '../game/randomTheme';
 import { GRAMMAR_TOPICS, QUICK_LEXICAL_TOPICS, THEMES, CEFR_LEVELS, CEFR_DIFFICULTY_PROFILES, CHALLENGE_FORMATS, ALL_QUESTION_TYPES, getEffectiveMixedFormats } from '../constants';
 import ActionButton from './ActionButton';
+import { FormatIcon, TopicIcon, GameGlyph, type GameGlyphName } from './GameIcons';
 import { AI_DAILY_SENTENCE_LIMIT } from '../utils/aiDailyLimit';
 import {
   isDesktopApp,
@@ -261,12 +262,12 @@ export const RoundSettingsModal: React.FC<RoundSettingsModalProps> = ({
   const smallBtn = 'h-10 px-4 rounded-full text-gc-small font-bold border transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gc-turn disabled:opacity-40 disabled:cursor-not-allowed';
   const changedDot = <span className="w-2 h-2 rounded-full bg-gc-gold shrink-0" aria-label="changed" />;
 
-  const tabs: { id: SettingsModalTab; label: string; icon: string; changed: boolean }[] = [
-    { id: 'topic', label: 'Topic', icon: '📚', changed: resolvedTopic !== currentSettings.topic },
-    { id: 'level', label: 'Level', icon: '📊', changed: selectedLevel !== currentSettings.level },
-    { id: 'theme', label: 'Theme', icon: '🎭', changed: themeChanged },
-    { id: 'format', label: 'Question type', icon: '🎯', changed: selectedFormat !== (currentSettings.challengeFormat || 'binary') },
-    { id: 'ai', label: 'Sentences', icon: aiOn ? '⚡' : '💾', changed: false },
+  const tabs: { id: SettingsModalTab; label: string; glyph: GameGlyphName; changed: boolean }[] = [
+    { id: 'topic', label: 'Topic', glyph: 'topicBook', changed: resolvedTopic !== currentSettings.topic },
+    { id: 'level', label: 'Level', glyph: 'levelBars', changed: selectedLevel !== currentSettings.level },
+    { id: 'theme', label: 'Theme', glyph: 'themeMask', changed: themeChanged },
+    { id: 'format', label: 'Question type', glyph: 'target', changed: selectedFormat !== (currentSettings.challengeFormat || 'binary') },
+    { id: 'ai', label: 'Sentences', glyph: aiOn ? 'aiSpark' : 'offlineDisk', changed: false },
   ];
 
   return (
@@ -319,7 +320,7 @@ export const RoundSettingsModal: React.FC<RoundSettingsModalProps> = ({
                       isActive ? 'bg-gc-gold/15 border-gc-gold text-gc-ink' : 'border-transparent text-gc-quiet hover:text-gc-ink hover:bg-gc-line/[0.06]'
                     }`}
                   >
-                    <span aria-hidden="true">{tab.icon}</span>
+                    <GameGlyph name={tab.glyph} className="w-[18px] h-[18px]" />
                     <span className="whitespace-nowrap">{tab.label}</span>
                     {tab.changed && changedDot}
                     {tab.id === 'ai' && (
@@ -352,7 +353,7 @@ export const RoundSettingsModal: React.FC<RoundSettingsModalProps> = ({
                         }}
                         className={`p-3 flex items-start gap-3 ${optionBase} ${isSelected ? optionOn : optionOff}`}
                       >
-                        <span className="text-[20px] leading-none mt-0.5" aria-hidden="true">{top.icon}</span>
+                        <TopicIcon topic={top.name} className="w-7 h-7 mt-0.5" />
                         <span className="flex-1 min-w-0">
                           <span className="flex items-center justify-between gap-2">
                             <span className="text-gc-small font-bold truncate">{top.name}</span>
@@ -536,7 +537,7 @@ export const RoundSettingsModal: React.FC<RoundSettingsModalProps> = ({
                           }}
                           className={`w-full p-3.5 flex items-start gap-3 ${optionBase} ${isSelected ? optionOn : optionOff}`}
                         >
-                          <span className="text-[24px] leading-none mt-0.5" aria-hidden="true">{fmt.icon}</span>
+                          <FormatIcon format={fmt.id} className="w-8 h-8 mt-0.5" />
                           <span className="flex-1 min-w-0">
                             <span className="flex items-center justify-between gap-2">
                               <span className="text-gc-body font-bold">{fmt.label}</span>
@@ -580,7 +581,7 @@ export const RoundSettingsModal: React.FC<RoundSettingsModalProps> = ({
                                     className={`h-11 px-3 flex items-center justify-between gap-2 ${optionBase} ${isChecked ? 'bg-gc-card border-gc-gold/60 text-gc-ink' : 'bg-transparent border-gc-line/[0.14] text-gc-quiet hover:border-gc-line/30'}`}
                                   >
                                     <span className="flex items-center gap-2 min-w-0">
-                                      <span className="text-[18px] leading-none" aria-hidden="true">{subFmt.icon}</span>
+                                      <FormatIcon format={subFmt.id} className="w-5 h-5" />
                                       <span className="text-gc-small font-semibold truncate">{subFmt.shortLabel}</span>
                                     </span>
                                     <span className={`w-5 h-5 rounded-[6px] grid place-items-center shrink-0 border ${isChecked ? 'bg-gc-gold border-gc-gold text-gc-on-gold' : 'border-gc-line/40'}`}>
@@ -627,7 +628,7 @@ export const RoundSettingsModal: React.FC<RoundSettingsModalProps> = ({
                     </span>
                   </div>
                   <div className="mt-3 flex items-center gap-3 p-3 rounded-gc-sm bg-gc-line/[0.05]">
-                    <span className="text-[22px] leading-none" aria-hidden="true">{aiOn ? '⚡' : '💾'}</span>
+                    <GameGlyph name={aiOn ? 'aiSpark' : 'offlineDisk'} className="w-6 h-6" />
                     <div className="min-w-0">
                       <p className="text-gc-cap text-gc-quiet">Using now</p>
                       <p className="text-gc-body font-bold text-gc-ink">{aiOn ? (desktopStatus.isDesktop ? 'AI sentences from Gemini' : "AI sentences from the game's server") : 'The offline sentence bank'}</p>

@@ -7,6 +7,7 @@ import { Player, SoundEffect } from '../../types';
 import { PlayerViewPayload } from '../../utils/multiplayerProtocol';
 import { Download } from 'lucide-react';
 import { studentReview } from '../../game/report';
+import { GameGlyph } from '../GameIcons';
 
 export interface PhoneGameOverProps {
   view: PlayerViewPayload;
@@ -121,7 +122,9 @@ export function PhoneGameOver({
 
             {view.winner ? (
               <div className="gc-surface rounded-[20px] p-6 text-center space-y-3">
-                <div className="text-4xl" aria-hidden="true">👑</div>
+                <div className="flex justify-center" aria-hidden="true">
+                  <GameGlyph name="crown" className="w-11 h-11" />
+                </div>
                 <div className="w-20 h-20 mx-auto rounded-full border-[3px] border-gc-gold p-1 bg-gc-line/[0.08] grid place-items-center">
                   <PlayerAvatar value={view.winner.avatar} size="xl" className="w-full h-full" animated mood="happy" />
                 </div>
@@ -132,8 +135,10 @@ export function PhoneGameOver({
                 <div className="text-gc-title font-extrabold text-gc-money tabular-nums">{money(view.winner.money)}</div>
               </div>
             ) : (
-              <div className="gc-surface rounded-[20px] p-6 text-center space-y-1.5">
-                <div className="text-4xl" aria-hidden="true">🏛️</div>
+              <div className="gc-surface rounded-[20px] p-6 text-center space-y-2">
+                <div className="flex justify-center" aria-hidden="true">
+                  <GameGlyph name="houseVault" className="w-12 h-12" />
+                </div>
                 <h2 className="m-0 text-gc-title font-extrabold">The house wins</h2>
                 <p className="m-0 text-gc-small text-gc-quiet">Nobody reached the goal this time.</p>
               </div>
@@ -214,8 +219,8 @@ export function PhoneGameOver({
                 {sortedPeers.map((p, idx) => (
                   <li key={p.id} className={`py-2.5 flex items-center justify-between gap-3 ${p.id === view.me.id ? 'font-extrabold' : 'font-semibold'}`}>
                     <span className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-6 text-center text-gc-cap tabular-nums">
-                        {idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1}
+                      <span className="w-6 flex items-center justify-center text-gc-cap tabular-nums">
+                        {idx === 0 ? <GameGlyph name="medal1" className="w-5 h-5" /> : idx === 1 ? <GameGlyph name="medal2" className="w-5 h-5" /> : idx === 2 ? <GameGlyph name="medal3" className="w-5 h-5" /> : idx + 1}
                       </span>
                       <PlayerAvatar value={p.avatar} size="xs" />
                       <span className="truncate">{p.name}{p.id === view.me.id ? ' (you)' : ''}</span>

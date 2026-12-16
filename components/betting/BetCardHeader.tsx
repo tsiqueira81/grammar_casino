@@ -7,6 +7,8 @@ import { Player, UsedPowerUp, PlayerTurnTimer } from '../../types';
 import PowerUpTooltip from '../PowerUpTooltip';
 import { TimerAvatarRing } from '../TurnTimer';
 import { PlayerAvatar } from '../PlayerAvatar';
+import { PowerUpIcon } from '../PowerUpIcon';
+import { GameGlyph } from '../GameIcons';
 
 export interface BetCardHeaderProps {
   showTimer: boolean;
@@ -145,8 +147,8 @@ export function BetCardHeader({
                 className="w-full h-full transition-transform group-hover/avatar:scale-105"
               />
               {onChangeAvatar && (
-                <span className="absolute -bottom-1 -right-1 z-20 w-5 h-5 bg-gc-gold text-gc-on-gold text-[10px] rounded-full flex items-center justify-center shadow-md opacity-90 group-hover/avatar:opacity-100 group-hover/avatar:scale-110 transition-all font-sans font-bold select-none">
-                  🎭
+                <span className="absolute -bottom-1 -right-1 z-20 w-5 h-5 bg-[#06221a] border border-gc-gold rounded-full flex items-center justify-center shadow-md opacity-90 group-hover/avatar:opacity-100 group-hover/avatar:scale-110 transition-all select-none">
+                  <GameGlyph name="themeMask" className="w-3.5 h-3.5" />
                 </span>
               )}
             </button>
@@ -156,8 +158,8 @@ export function BetCardHeader({
                 className="absolute -top-1 -right-1 z-10"
                 placement="top"
               >
-                <div className="text-base bg-gc-card border border-gc-gold/60 rounded-full w-6 h-6 flex items-center justify-center shadow-gc-1 cursor-help">
-                  👼
+                <div className="bg-gc-card border border-gc-gold/60 rounded-full w-6 h-6 flex items-center justify-center shadow-gc-1 cursor-help">
+                  <PowerUpIcon powerUpKey="SECOND_CHANCE" size="xs" />
                 </div>
               </PowerUpTooltip>
             )}
@@ -220,8 +222,9 @@ export function BetCardHeader({
             )}
              <div className="flex items-center gap-2 text-gc-small text-gc-quiet mt-1 flex-wrap empty:hidden">
                 {player.winStreak > 1 && (
-                  <span className="px-2 py-0.5 rounded-full bg-gc-gold/15 text-gc-money font-bold text-gc-cap whitespace-nowrap">
-                    🔥 {player.winStreak} in a row
+                  <span className="px-2 py-0.5 rounded-full bg-gc-gold/15 text-gc-money font-bold text-gc-cap whitespace-nowrap inline-flex items-center gap-1">
+                    <GameGlyph name="streakFlame" className="w-3.5 h-3.5" />
+                    <span>{player.winStreak} in a row</span>
                   </span>
                 )}
                 {usedPowerUps.length > 0 && (
@@ -289,184 +292,184 @@ export function BetCardHeader({
            <div className="flex flex-wrap gap-1.5 mt-2 justify-end">
               {hasSafetyNet && (
                 <PowerUpTooltip powerUpKey="SAFETY_NET" placement="bottom">
-                  <span className="px-2 py-0.5 bg-sky-500/15 border border-sky-400/60 text-sky-900 dark:text-sky-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🦺</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-sky-500/15 border border-sky-400/60 text-sky-900 dark:text-sky-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="SAFETY_NET" size="xs" />
                     <span>Safety Net</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasImmunity && (
                 <PowerUpTooltip powerUpKey="IMMUNITY_IDOL" placement="bottom">
-                  <span className="px-2 py-0.5 bg-amber-500/20 border border-amber-400/60 text-amber-900 dark:text-amber-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🗿</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-amber-500/20 border border-amber-400/60 text-amber-900 dark:text-amber-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="IMMUNITY_IDOL" size="xs" />
                     <span>Immune</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasJackpot && (
                 <PowerUpTooltip powerUpKey="JACKPOT" placement="bottom">
-                  <span className="px-2 py-0.5 bg-purple-500/20 border border-purple-400/60 text-purple-900 dark:text-purple-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🎰</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-purple-500/20 border border-purple-400/60 text-purple-900 dark:text-purple-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="JACKPOT" size="xs" />
                     <span>Jackpot</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasShield && (
                 <PowerUpTooltip powerUpKey="SHIELD" placement="bottom">
-                  <span className="px-2 py-0.5 bg-blue-500/20 border border-blue-400/60 text-blue-900 dark:text-blue-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🛡️</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-blue-500/20 border border-blue-400/60 text-blue-900 dark:text-blue-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="SHIELD" size="xs" />
                     <span>Shield</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasSplitBet && (
                 <PowerUpTooltip powerUpKey="SPLIT_BET" placement="bottom">
-                  <span className="px-2 py-0.5 bg-indigo-500/20 border border-indigo-400/60 text-indigo-900 dark:text-indigo-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>⚖️</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-indigo-500/20 border border-indigo-400/60 text-indigo-900 dark:text-indigo-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="SPLIT_BET" size="xs" />
                     <span>Split</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasBlessing && (
                 <PowerUpTooltip powerUpKey="BLESSING" placement="bottom">
-                  <span className="px-2 py-0.5 bg-pink-500/20 border border-pink-400/60 text-pink-900 dark:text-pink-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>💖</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-pink-500/20 border border-pink-400/60 text-pink-900 dark:text-pink-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="BLESSING" size="xs" />
                     <span>Blessed ({player.effects.find(e => e.type === 'BLESSING')?.roundsLeft || 0}r)</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasCrucio && (
                 <PowerUpTooltip powerUpKey="CRUCIO" placement="bottom">
-                  <span className="px-2 py-0.5 bg-slate-500/20 border border-slate-400/60 text-slate-800 dark:text-slate-300 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>⛓️</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-slate-500/20 border border-slate-400/60 text-slate-800 dark:text-slate-300 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="CRUCIO" size="xs" />
                     <span>Cursed</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {isSilenced && (
                 <PowerUpTooltip powerUpKey="SILENCER" placement="bottom">
-                  <span className="px-2 py-0.5 bg-slate-500/20 border border-slate-400/60 text-slate-800 dark:text-slate-300 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🤐</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-slate-500/20 border border-slate-400/60 text-slate-800 dark:text-slate-300 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="SILENCER" size="xs" />
                     <span>Silenced</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasTeachersPet && (
                 <PowerUpTooltip powerUpKey="TEACHERS_PET" placement="bottom">
-                  <span className="px-2 py-0.5 bg-red-500/20 border border-red-400/60 text-red-900 dark:text-red-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🍎</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-red-500/20 border border-red-400/60 text-red-900 dark:text-red-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="TEACHERS_PET" size="xs" />
                     <span>Pet ({Math.min(player.winStreak, 3)}/3)</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasSavings && (
                 <PowerUpTooltip powerUpKey="SAVINGS_ACCOUNT" placement="bottom">
-                  <span className="px-2 py-0.5 bg-emerald-500/20 border border-emerald-400/60 text-emerald-900 dark:text-emerald-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🏦</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-emerald-500/20 border border-emerald-400/60 text-emerald-900 dark:text-emerald-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="SAVINGS_ACCOUNT" size="xs" />
                     <span>Savings</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasCorrectionBounty && (
                 <PowerUpTooltip powerUpKey="CORRECTION_BOUNTY" placement="bottom">
-                  <span className="px-2 py-0.5 bg-amber-500/20 border border-amber-400/60 text-amber-900 dark:text-amber-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>📝</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-amber-500/20 border border-amber-400/60 text-amber-900 dark:text-amber-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="CORRECTION_BOUNTY" size="xs" />
                     <span>Bounty</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasLoneWolf && (
                 <PowerUpTooltip powerUpKey="LONE_WOLF" placement="bottom">
-                  <span className="px-2 py-0.5 bg-slate-500/20 border border-slate-400/60 text-slate-800 dark:text-slate-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🐺</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-slate-500/20 border border-slate-400/60 text-slate-800 dark:text-slate-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="LONE_WOLF" size="xs" />
                     <span>Lone Wolf</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {isBetCapped && (
-                <PowerUpTooltip icon="🧢" name="Bet Cap" description={`Bet capped at a maximum of $${effectiveBetCap} this round.`} placement="bottom">
-                  <span className="px-2 py-0.5 bg-amber-500/20 border border-amber-500 text-amber-900 dark:text-amber-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110 shadow-sm animate-pulse">
-                    <span>🧢</span>
+                <PowerUpTooltip powerUpKey="BET_CAP" name="Bet Cap" description={`Bet capped at a maximum of $${effectiveBetCap} this round.`} placement="bottom">
+                  <span className="pl-1 pr-2 py-0.5 bg-amber-500/20 border border-amber-500 text-amber-900 dark:text-amber-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110 shadow-sm animate-pulse">
+                    <PowerUpIcon powerUpKey="BET_CAP" size="xs" />
                     <span>Capped (${effectiveBetCap})</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {isHighRoller && (
-                <PowerUpTooltip icon="🔥" name="High Roller" description={`Forced minimum bet of $${effectiveMinBet.toLocaleString()} (50% of bankroll) this round.`} placement="bottom">
-                  <span className="px-2 py-0.5 bg-orange-500/25 border border-orange-500 text-orange-950 dark:text-orange-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110 shadow-sm animate-pulse">
-                    <span>🔥</span>
+                <PowerUpTooltip powerUpKey="HIGH_ROLLER" name="High Roller" description={`Forced minimum bet of $${effectiveMinBet.toLocaleString()} (50% of bankroll) this round.`} placement="bottom">
+                  <span className="pl-1 pr-2 py-0.5 bg-orange-500/25 border border-orange-500 text-orange-950 dark:text-orange-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110 shadow-sm animate-pulse">
+                    <PowerUpIcon powerUpKey="HIGH_ROLLER" size="xs" />
                     <span>High Roller (Min ${effectiveMinBet})</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasScalpel && (
                 <PowerUpTooltip powerUpKey="SCALPEL" placement="bottom">
-                  <span className="px-2 py-0.5 bg-cyan-500/20 border border-cyan-400/60 text-cyan-900 dark:text-cyan-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>✂️</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-cyan-500/20 border border-cyan-400/60 text-cyan-900 dark:text-cyan-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="SCALPEL" size="xs" />
                     <span>50/50 Scalpel</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasCopycat && (
                 <PowerUpTooltip powerUpKey="COPYCAT" placement="bottom">
-                  <span className="px-2 py-0.5 bg-violet-500/20 border border-violet-400/60 text-violet-900 dark:text-violet-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🪞</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-violet-500/20 border border-violet-400/60 text-violet-900 dark:text-violet-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="COPYCAT" size="xs" />
                     <span>Copycat</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasBloodPact && (
                 <PowerUpTooltip powerUpKey="BLOOD_PACT" placement="bottom">
-                  <span className="px-2 py-0.5 bg-rose-500/20 border border-rose-400/60 text-rose-900 dark:text-rose-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🤝</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-rose-500/20 border border-rose-400/60 text-rose-900 dark:text-rose-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="BLOOD_PACT" size="xs" />
                     <span>Blood Pact</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasCrowdSurfer && (
                 <PowerUpTooltip powerUpKey="CROWD_SURFER" placement="bottom">
-                  <span className="px-2 py-0.5 bg-teal-500/20 border border-teal-400/60 text-teal-900 dark:text-teal-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>📢</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-teal-500/20 border border-teal-400/60 text-teal-900 dark:text-teal-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="CROWD_SURFER" size="xs" />
                     <span>Crowd Surfer</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasDoubleOrNothing && (
                 <PowerUpTooltip powerUpKey="DOUBLE_OR_NOTHING" placement="bottom">
-                  <span className="px-2 py-0.5 bg-amber-500/25 border border-amber-400 text-amber-950 dark:text-[#fef08a] text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🎲</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-amber-500/25 border border-amber-400 text-amber-950 dark:text-[#fef08a] text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="DOUBLE_OR_NOTHING" size="xs" />
                     <span>3× or -1.5×</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasBoomerang && (
                 <PowerUpTooltip powerUpKey="BOOMERANG" placement="bottom">
-                  <span className="px-2 py-0.5 bg-lime-500/20 border border-lime-400/60 text-lime-900 dark:text-lime-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🪃</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-lime-500/20 border border-lime-400/60 text-lime-900 dark:text-lime-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="BOOMERANG" size="xs" />
                     <span>Boomerang</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasAudiencePoll && (
                 <PowerUpTooltip powerUpKey="AUDIENCE_POLL" placement="bottom">
-                  <span className="px-2 py-0.5 bg-sky-500/20 border border-sky-400/60 text-sky-900 dark:text-sky-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>📊</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-sky-500/20 border border-sky-400/60 text-sky-900 dark:text-sky-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="AUDIENCE_POLL" size="xs" />
                     <span>Ask the Table</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasUnderdog && (
                 <PowerUpTooltip powerUpKey="UNDERDOG" placement="bottom">
-                  <span className="px-2 py-0.5 bg-orange-500/20 border border-orange-400/60 text-orange-900 dark:text-orange-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🚀</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-orange-500/20 border border-orange-400/60 text-orange-900 dark:text-orange-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="UNDERDOG" size="xs" />
                     <span>Underdog (2.5×)</span>
                   </span>
                 </PowerUpTooltip>
               )}
               {hasScavenger && (
                 <PowerUpTooltip powerUpKey="SCAVENGER" placement="bottom">
-                  <span className="px-2 py-0.5 bg-amber-600/20 border border-amber-500/60 text-amber-950 dark:text-amber-200 text-gc-cap font-semibold rounded-full flex items-center gap-1 cursor-help hover:brightness-110">
-                    <span>🦅</span>
+                  <span className="pl-1 pr-2 py-0.5 bg-amber-600/20 border border-amber-500/60 text-amber-950 dark:text-amber-200 text-gc-cap font-semibold rounded-full flex items-center gap-1.5 cursor-help hover:brightness-110">
+                    <PowerUpIcon powerUpKey="SCAVENGER" size="xs" />
                     <span>Scavenger (25%)</span>
                   </span>
                 </PowerUpTooltip>

@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { POWER_UPS } from '../constants';
 import { getPowerUpEntry, type PowerUpCategory } from '../game/powerUpCatalog';
 import type { PowerUpKey } from '../types';
+import { PowerUpIcon } from './PowerUpIcon';
 
 // Package S5: a power-up explained by touch. A bottom sheet with the card's icon, name, plain
 // description, who it affects and when it ends. Opens from a tap on any power-up chip.
@@ -45,8 +46,8 @@ export const PowerUpSheetBody: React.FC<{ info: PowerUpSheetInfo }> = ({ info })
   if (!entry || !card) return null;
   return (
     <div className="space-y-3" data-testid={`power-up-sheet-${info.key}`}>
-      <div className="flex items-center gap-3">
-        <span className="text-[44px] leading-none" aria-hidden="true">{card.icon}</span>
+      <div className="flex items-center gap-3.5">
+        <PowerUpIcon powerUpKey={info.key} fallbackIcon={card.icon} size="lg" sheen />
         <div className="min-w-0">
           <h2 className="m-0 text-[22px] font-extrabold text-gc-ink">{entry.name}</h2>
           <span className="text-gc-cap font-bold text-gc-quiet uppercase tracking-wide">{CATEGORY_LABEL[entry.category]}</span>

@@ -12,6 +12,7 @@ import { TurnTimerControls, useTurnCountdown } from './TurnTimer';
 import { BET_CAP_AMOUNT } from '../constants';
 import { isValidKeyWordTransformationPhrase, AudiencePollSummary } from '../utils/multiplayerProtocol';
 import { isOptionType, isTypedAnswerType, isWordAnswerType } from '../game/questionTypes';
+import { PowerUpIcon } from './PowerUpIcon';
 
 interface PlayerBettingCardProps {
   player: Player;
@@ -696,8 +697,8 @@ const PlayerBettingCard: React.FC<PlayerBettingCardProps> = ({
       {audiencePollFeed && (
         <div className="mb-5 p-4 rounded-gc bg-gc-info/10 border border-gc-info/35 space-y-2.5 text-gc-small text-gc-ink animate-gc-slide-up">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-bold text-gc-info flex items-center gap-1.5">
-              <span aria-hidden="true">📊</span>
+            <span className="font-bold text-gc-info flex items-center gap-2">
+              <PowerUpIcon powerUpKey="AUDIENCE_POLL" size="xs" />
               <span>Ask the table: what the others picked (no names)</span>
             </span>
             <span className="text-gc-cap tabular-nums font-semibold px-2.5 py-1 rounded-full bg-gc-info/15 text-gc-info">

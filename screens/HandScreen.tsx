@@ -363,8 +363,11 @@ const scalpelPu = playerActive.find(pu => pu.type === 'SCALPEL');
       else if (activeTurnPlayer?.id === player.id) status = 'turn';
       else if (placed) status = 'placed';
       const badges = [
-        ...playerActive.map(pu => ({ icon: POWER_UPS[pu.type]?.icon || '✨', label: POWER_UPS[pu.type]?.name || pu.type })),
-        ...player.effects.map(ef => ({ icon: POWER_UPS[ef.type as PowerUpKey]?.icon || '✨', label: POWER_UPS[ef.type as PowerUpKey]?.name || ef.type })),
+        ...playerActive.map(pu => ({ icon: POWER_UPS[pu.type]?.icon || '✨', label: POWER_UPS[pu.type]?.name || pu.type, powerUpKey: pu.type })),
+        ...player.effects.map(ef => {
+          const efKey = (ef.type in POWER_UPS ? ef.type : undefined) as PowerUpKey | undefined;
+          return { icon: (efKey && POWER_UPS[efKey]?.icon) || '✨', label: (efKey && POWER_UPS[efKey]?.name) || ef.type, powerUpKey: efKey };
+        }),
       ];
       return { player, status, badges };
     });
@@ -455,6 +458,7 @@ const scalpelPu = playerActive.find(pu => pu.type === 'SCALPEL');
           isSentenceHeaderStuck={isSentenceHeaderStuck}
           currentHandFormatBadge={currentHandFormatBadge}
           specialHandLabel={specialHandLabel}
+          currentSpecialHand={currentSpecialHand}
           handsLeftLabel={handsLeftLabel}
           currentQuestionType={currentQuestionType}
           handleCopySentence={handleCopySentence}

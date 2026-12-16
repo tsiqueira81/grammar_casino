@@ -19,6 +19,7 @@ import { buildAcceptedAnswerSet, getAlternativeAcceptedAnswers, normalizeGapAnsw
 import { markErrorPhrase, diffWords } from '../utils/errorHighlight';
 import { isGapType, isOptionType, isTypedAnswerType } from '../game/questionTypes';
 import { renderTextSegments } from '../components/TextSegments';
+import { GameGlyph } from '../components/GameIcons';
 
 export interface ResultsScreenProps {
   isProjectorMode: boolean;
@@ -146,10 +147,16 @@ export function ResultsScreen({
             {rulingWord && (
               <span
                 role="status"
-                className={`lg:absolute lg:top-6 lg:right-8 mt-4 lg:mt-0 inline-block px-4 py-1 border-4 border-current rounded-gc-sm text-gc-title sm:text-[28px] font-extrabold uppercase tracking-[0.06em] animate-gc-stamp ${
-                  currentSentence?.isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-gc-danger'
+                className={`lg:absolute lg:top-6 lg:right-8 mt-4 lg:mt-0 relative inline-flex items-center justify-center px-5 py-1.5 border-[3px] border-current rounded-gc-sm font-logo text-gc-title sm:text-[30px] font-bold uppercase tracking-[0.1em] gc-verdict-stamp shadow-[inset_0_0_0_2px_currentColor] ${
+                  currentSentence?.isCorrect
+                    ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-500/[0.08]'
+                    : 'text-gc-danger bg-rose-500/[0.08]'
                 }`}
               >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-1 rounded-gc-sm border-2 border-current gc-verdict-ring"
+                />
                 {rulingWord}
               </span>
             )}
@@ -479,7 +486,9 @@ export function ResultsScreen({
                               <PlayerAvatar value={player.avatar} size="md" className="w-full h-full" />
                             </button>
                           ) : (
-                            <span className="text-2xl">{'👤'}</span>
+                            <span className="w-11 h-11 rounded-full bg-gc-line/[0.08] grid place-items-center shrink-0" aria-hidden="true">
+                              <GameGlyph name="personFallback" className="w-6 h-6" />
+                            </span>
                           )}
                           <span className="text-gc-lead font-bold">
                             {result.name}

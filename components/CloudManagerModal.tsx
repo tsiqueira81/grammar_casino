@@ -7,6 +7,7 @@ import { motion } from 'motion/react';
 import { AlertTriangle, Check, Cloud, Lock, RefreshCw, X } from 'lucide-react';
 import { CEFRLevel, GameMode, Player, QuestionType, RoundHistoryRecord, Settings, SoundEffect } from '../types';
 import ActionButton from './ActionButton';
+import { GameGlyph, type GameGlyphName } from './GameIcons';
 import type { BuiltInSeedItem } from '../services/fallbackSentences';
 import { generateSentence } from '../services/geminiService';
 import { archiveSentenceToCloudBank, CloudCuratedSentence, CloudRoster, CloudSessionReport, deleteCloudCuratedSentence, deleteCloudRoster, deleteCloudSessionReport, getMissingBuiltInCloudSeedCount, listCloudRosters, listCloudSessionReports, saveCloudRoster, saveCloudSessionReport, seedBuiltInBankToCloud, signInTeacherWithGoogle, syncCloudSentenceBank } from '../services/firebaseService';
@@ -442,10 +443,10 @@ export const CloudManagerModal: React.FC<CloudManagerModalProps> = ({
   const inputCls =
     'w-full h-11 px-3 rounded-gc-sm border border-gc-line/[0.2] bg-gc-bg/60 text-gc-body text-gc-ink placeholder:text-gc-quiet/70 focus:outline-none focus:border-gc-gold focus:ring-2 focus:ring-gc-gold/30';
 
-  const tabs: { id: CloudManagerTab; label: string; icon: string; count: number }[] = [
-    { id: 'rosters', label: 'Class rosters', icon: '👥', count: rosters.length },
-    { id: 'reports', label: 'Session reports & saves', icon: '📜', count: reports.length },
-    { id: 'sentences', label: 'Sentence bank', icon: '🧠', count: sentences.length },
+  const tabs: { id: CloudManagerTab; label: string; glyph: GameGlyphName; count: number }[] = [
+    { id: 'rosters', label: 'Class rosters', glyph: 'rosters', count: rosters.length },
+    { id: 'reports', label: 'Session reports & saves', glyph: 'reports', count: reports.length },
+    { id: 'sentences', label: 'Sentence bank', glyph: 'sentenceBank', count: sentences.length },
   ];
 
   return (
@@ -606,7 +607,7 @@ export const CloudManagerModal: React.FC<CloudManagerModalProps> = ({
                           : 'border-transparent text-gc-quiet hover:text-gc-ink hover:bg-gc-line/[0.06]'
                       }`}
                     >
-                      <span aria-hidden="true">{tab.icon}</span>
+                      <GameGlyph name={tab.glyph} className="w-4 h-4" />
                       <span className="whitespace-nowrap">{tab.label}</span>
                       <span className="px-1.5 py-0.5 rounded-full bg-gc-line/[0.08] text-gc-cap tabular-nums">
                         {tab.count}

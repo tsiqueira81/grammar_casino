@@ -7,6 +7,7 @@ import { POWER_UPS } from '../../constants';
 import { Check, ChevronLeft, ChevronRight, LockOpen, WifiOff } from 'lucide-react';
 import PlayerTileGrid, { PlayerTile } from '../../components/PlayerTileGrid';
 import { PlayerAvatar } from '../../components/PlayerAvatar';
+import { PowerUpIcon } from '../../components/PowerUpIcon';
 import CountUp from '../../components/CountUp';
 import { isBetCompleteForQuestionType } from '../../utils/multiplayerProtocol';
 import { type SpecialHand } from '../../game/specialHands';
@@ -126,19 +127,24 @@ export function HandTable({
                     {playerActive.map((pu, i) => (
                       <span
                         key={i}
-                        className="px-2 py-0.5 rounded-full text-gc-cap font-semibold bg-gc-line/[0.07] border border-gc-line/[0.12] text-gc-ink"
+                        className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full text-gc-cap font-semibold bg-gc-line/[0.07] border border-gc-line/[0.12] text-gc-ink"
                       >
-                        {POWER_UPS[pu.type]?.icon} {POWER_UPS[pu.type]?.name}
+                        <PowerUpIcon powerUpKey={pu.type} size="xs" />
+                        <span>{POWER_UPS[pu.type]?.name}</span>
                       </span>
                     ))}
-                    {player.effects.map((ef, i) => (
-                      <span
-                        key={`ef-${i}`}
-                        className="px-2 py-0.5 rounded-full text-[10px] font-sans font-bold bg-purple-500/15 border border-purple-400/40 text-purple-900 dark:text-purple-200"
-                      >
-                        {POWER_UPS[ef.type as PowerUpKey]?.icon || '✨'} {ef.type}
-                      </span>
-                    ))}
+                    {player.effects.map((ef, i) => {
+                      const efKey = (ef.type in POWER_UPS ? ef.type : undefined) as PowerUpKey | undefined;
+                      return (
+                        <span
+                          key={`ef-${i}`}
+                          className="inline-flex items-center gap-1 pl-1 pr-2 py-0.5 rounded-full text-[10px] font-sans font-bold bg-purple-500/15 border border-purple-400/40 text-purple-900 dark:text-purple-200"
+                        >
+                          <PowerUpIcon powerUpKey={efKey} fallbackIcon="✨" size="xs" />
+                          <span>{ef.type}</span>
+                        </span>
+                      );
+                    })}
                   </div>
                 )}
 

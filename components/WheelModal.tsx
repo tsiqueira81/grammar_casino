@@ -4,6 +4,8 @@ import { WHEEL_ITEMS } from '../constants';
 import ActionButton from './ActionButton';
 import PowerUpTooltip from './PowerUpTooltip';
 import { PlayerAvatar } from './PlayerAvatar';
+import PowerUpIcon from './PowerUpIcon';
+import { GameGlyph, WheelSliceIcon, WHEEL_SLICE_POWERUP_MAP, wheelSliceMedallionSrc } from './GameIcons';
 
 interface WheelModalProps {
   player: Player;
@@ -177,14 +179,16 @@ export const WheelModal: React.FC<WheelModalProps> = ({
           <div className="mb-4 p-3 bg-amber-50/80 dark:bg-slate-800/80 rounded-xl border border-amber-200 dark:border-slate-700 text-left text-xs max-h-48 overflow-y-auto">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <div className="font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                  <span>✨</span> 5 Fortunes (50%)
+                <div className="font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                  <GameGlyph name="fortune" className="w-4 h-4" /> 5 Fortunes (50%)
                 </div>
-                <ul className="space-y-1 text-slate-700 dark:text-slate-300">
+                <ul className="space-y-1.5 text-slate-700 dark:text-slate-300">
                   {WHEEL_ITEMS.filter(i => i.type === 'positive').map(item => (
                     <li key={item.id} className="flex items-center gap-1.5 truncate">
-                      <PowerUpTooltip icon={item.icon} name={item.name} description={item.description} placement="top">
-                        <span className="cursor-help hover:scale-125 transition-transform inline-block">{item.icon}</span>
+                      <PowerUpTooltip powerUpKey={WHEEL_SLICE_POWERUP_MAP[item.id]} icon={item.icon} name={item.name} description={item.description} placement="top">
+                        <span className="cursor-help hover:scale-125 transition-transform inline-flex items-center">
+                          <WheelSliceIcon sliceId={item.id} size="xs" />
+                        </span>
                       </PowerUpTooltip>
                       <span className="font-semibold">{item.name}</span>
                       <span className="text-emerald-600 dark:text-emerald-400">({item.shortDesc})</span>
@@ -193,14 +197,16 @@ export const WheelModal: React.FC<WheelModalProps> = ({
                 </ul>
               </div>
               <div>
-                <div className="font-bold text-rose-700 dark:text-rose-400 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                  <span>☠️</span> 5 Misfortunes (50%)
+                <div className="font-bold text-rose-700 dark:text-rose-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                  <GameGlyph name="misfortune" className="w-4 h-4" /> 5 Misfortunes (50%)
                 </div>
-                <ul className="space-y-1 text-slate-700 dark:text-slate-300">
+                <ul className="space-y-1.5 text-slate-700 dark:text-slate-300">
                   {WHEEL_ITEMS.filter(i => i.type === 'negative').map(item => (
                     <li key={item.id} className="flex items-center gap-1.5 truncate">
-                      <PowerUpTooltip icon={item.icon} name={item.name} description={item.description} placement="top">
-                        <span className="cursor-help hover:scale-125 transition-transform inline-block">{item.icon}</span>
+                      <PowerUpTooltip powerUpKey={WHEEL_SLICE_POWERUP_MAP[item.id]} icon={item.icon} name={item.name} description={item.description} placement="top">
+                        <span className="cursor-help hover:scale-125 transition-transform inline-flex items-center">
+                          <WheelSliceIcon sliceId={item.id} size="xs" />
+                        </span>
                       </PowerUpTooltip>
                       <span className="font-semibold">{item.name}</span>
                       <span className="text-rose-600 dark:text-rose-400">({item.shortDesc})</span>
@@ -327,16 +333,41 @@ export const WheelModal: React.FC<WheelModalProps> = ({
                         {item.type === 'positive' ? '+' : '–'}
                       </text>
 
-                      {/* Icon */}
-                      <text
-                        x={iconX}
-                        y={iconY + 5}
-                        fontSize="20"
-                        textAnchor="middle"
-                        transform={`rotate(${midAngle + 90}, ${iconX}, ${iconY})`}
-                      >
-                        {item.icon}
-                      </text>
+                      {/* Custom Medallion Icon */}
+                      {(() => {
+                        const medallionSrc = wheelSliceMedallionSrc(item.id);
+                        return medallionSrc ? (
+                          <g transform={`rotate(${midAngle + 90}, ${iconX}, ${iconY})`}>
+                            <circle
+                              cx={iconX}
+                              cy={iconY}
+                              r="16"
+                              fill="#06221a"
+                              stroke="#fde68a"
+                              strokeWidth="1.5"
+                            />
+                            <image
+                              href={medallionSrc}
+                              x={iconX - 15}
+                              y={iconY - 15}
+                              width="30"
+                              height="30"
+                              clipPath={`url(#wheel-slice-clip-${index})`}
+                              preserveAspectRatio="xMidYMid slice"
+                            />
+                          </g>
+                        ) : (
+                          <text
+                            x={iconX}
+                            y={iconY + 5}
+                            fontSize="20"
+                            textAnchor="middle"
+                            transform={`rotate(${midAngle + 90}, ${iconX}, ${iconY})`}
+                          >
+                            {item.icon}
+                          </text>
+                        );
+                      })()}
 
                       {/* Short Label */}
                       <text
@@ -370,39 +401,46 @@ export const WheelModal: React.FC<WheelModalProps> = ({
                 cx="200"
                 cy="200"
                 r="38"
-                fill="#0f172a"
+                fill="#07221a"
                 stroke="#fef08a"
                 strokeWidth="2"
               />
+              <g transform="translate(187, 173)" className="pointer-events-none select-none">
+                <circle cx="13" cy="13" r="10.5" fill="none" stroke="#fde68a" strokeWidth="1.5" />
+                <path d="M13 3v20M3 13h20M6 6l14 14M20 6L6 20" stroke="#e5b23a" strokeWidth="1.1" opacity="0.85" />
+                <circle cx="13" cy="13" r="3.4" fill="#10b981" stroke="#fde68a" strokeWidth="1.3" />
+              </g>
               <text
                 x="200"
-                y="196"
-                fontSize="18"
-                textAnchor="middle"
-                className="pointer-events-none select-none"
-              >
-                🎡
-              </text>
-              <text
-                x="200"
-                y="214"
+                y="217"
                 fontSize="10"
                 fontWeight="900"
-                fill="#ca8a04"
+                fill="#fde68a"
                 textAnchor="middle"
-                letterSpacing="1"
+                letterSpacing="1.2"
                 className="pointer-events-none select-none font-sans"
               >
                 WHEEL
               </text>
 
-              {/* SVG Gradients */}
+              {/* SVG Gradients & Slice Medallion Clip Paths */}
               <defs>
                 <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#fef08a" />
                   <stop offset="50%" stopColor="#ca8a04" />
                   <stop offset="100%" stopColor="#854d0e" />
                 </linearGradient>
+                {WHEEL_ITEMS.map((_, index) => {
+                  const midAngle = index * sliceAngle + sliceAngle / 2;
+                  const rad = (midAngle * Math.PI) / 180;
+                  const ix = 200 + 126 * Math.cos(rad);
+                  const iy = 200 + 126 * Math.sin(rad);
+                  return (
+                    <clipPath key={index} id={`wheel-slice-clip-${index}`}>
+                      <circle cx={ix} cy={iy} r="15" />
+                    </clipPath>
+                  );
+                })}
               </defs>
             </svg>
           </div>
@@ -417,9 +455,11 @@ export const WheelModal: React.FC<WheelModalProps> = ({
                 : 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-950 dark:text-rose-100 shadow-[0_0_20px_rgba(244,63,94,0.25)]'
             }`}
           >
-            <div className="flex items-center justify-center gap-2 mb-1">
-              <PowerUpTooltip icon={selectedItem.icon} name={selectedItem.name} description={selectedItem.description} placement="top">
-                <span className="text-3xl cursor-help hover:scale-125 transition-transform inline-block">{selectedItem.icon}</span>
+            <div className="flex items-center justify-center gap-3 mb-1.5">
+              <PowerUpTooltip powerUpKey={WHEEL_SLICE_POWERUP_MAP[selectedItem.id]} icon={selectedItem.icon} name={selectedItem.name} description={selectedItem.description} placement="top">
+                <span className="cursor-help hover:scale-110 transition-transform inline-flex items-center">
+                  <WheelSliceIcon sliceId={selectedItem.id} size="lg" sheen />
+                </span>
               </PowerUpTooltip>
               <span className="text-lg font-sans font-black uppercase tracking-wider">
                 {selectedItem.type === 'positive' ? 'Fortune Smiles!' : 'Misfortune Strikes!'}
@@ -446,7 +486,7 @@ export const WheelModal: React.FC<WheelModalProps> = ({
                   : 'cursor-pointer bg-gradient-to-r from-amber-500 via-amber-400 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 hover:scale-105 active:scale-95 border-2 border-amber-300'
               }`}
             >
-              <span>🎡</span>
+              <PowerUpIcon powerUpKey="THE_WHEEL" size="sm" />
               <span>{isSpinning ? 'Spinning...' : 'SPIN THE WHEEL!'}</span>
             </button>
           ) : (

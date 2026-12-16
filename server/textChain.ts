@@ -57,8 +57,27 @@ export interface ChainModel {
 
 /** Removes a model's thinking (<think>...</think>) and finds the JSON when JSON was asked for. */
 export function cleanModelText(raw: string, wantJson: boolean): string {
-  const text = String(raw || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/^[\s\S]*?<\/think>/i, '').trim();
+  let text = String(raw || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/^[\s\S]*?<\/think>/i, '').trim();
+  // Some reasoning models emit an opening <think> tag without closing it before answering.
+  if (/<think>/i.test(text)) {
+    const withoutUnclosed = text.replace(/<think>[\s\S]*$/i, '').trim();
+    if (withoutUnclosed) text = withoutUnclosed;
+  }
   return wantJson ? extractJsonFromText(text) : text;
+}
+
+/**
+ * If a schema expects `{ <singleRequiredArrayField>: [...] }` (e.g. batch `{"items": [...]}`),
+ * returns that field name so a bare top-level JSON array from a prompt-mode model can be wrapped.
+ */
+function singleRequiredArrayField(schema: any): string | null {
+  const props = schema?.properties;
+  if (!props || typeof props !== 'object') return null;
+  const required: string[] = Array.isArray(schema?.required) ? schema.required : Object.keys(props);
+  if (required.length !== 1) return null;
+  const field = required[0];
+  const fieldType = String(props[field]?.type || '').toUpperCase();
+  return fieldType === 'ARRAY' ? field : null;
 }
 
 /**
@@ -148,14 +167,27 @@ export async function callOpenAiCompatible(o: OpenAiCallOptions): Promise<{ text
       }
       throw new Error(why);
     }
-    const text = cleanModelText(content, wantJson);
+    let text = cleanModelText(content, wantJson);
     if (wantJson) {
       // A broken or incomplete answer counts as a failure, so the next provider is tried.
       let parsed: unknown;
       try {
         parsed = JSON.parse(text);
       } catch {
-        throw new Error('answer was not JSON');
+        // If the model hit the token limit mid-JSON, retry once with twice the token budget.
+        if (choice?.finish_reason === 'length' && !raisedTokens) {
+          raisedTokens = true;
+          maxTokens = Math.min(MAX_TOKENS_CEILING, maxTokens * 2);
+          continue;
+        }
+        throw new Error(choice?.finish_reason === 'length' ? 'ran out of tokens mid-JSON' : 'answer was not JSON');
+      }
+      if (Array.isArray(parsed)) {
+        const wrapperKey = singleRequiredArrayField(o.responseSchema);
+        if (wrapperKey) {
+          parsed = { [wrapperKey]: parsed };
+          text = JSON.stringify(parsed);
+        }
       }
       const missing = missingFields(o.responseSchema, parsed);
       if (missing.length) throw new Error(`answer missing ${missing.slice(0, 3).join(', ')}`);

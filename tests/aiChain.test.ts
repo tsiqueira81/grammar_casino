@@ -884,3 +884,50 @@ describe('Groq writes first (2026-11-14, chosen by the teacher): qwen3.8-27b wri
     expect(chain.writerChain('batch').map((m) => m.breaker)).toEqual(['nvidia-writer', 'groq', 'nemotron', 'gemini']);
   });
 });
+
+describe('resilient JSON parsing for prompt-mode NVIDIA writers', () => {
+  it('extracts valid JSON despite surrounding prose with curly braces, trailing commas, and raw newlines', () => {
+    const raw =
+      'Sure! Remember {rule} stays B1.\n```json\n{\n  "text": "She has lived\nhere since 2020.",\n  "isCorrect": true,\n}\n```\nNote: {grammar} checked.';
+    const cleaned = chain.cleanModelText(raw, true);
+    expect(JSON.parse(cleaned)).toEqual({ text: 'She has lived\nhere since 2020.', isCorrect: true });
+  });
+
+  it('wraps a bare JSON array into the required single-array schema field (e.g. batch items)', async () => {
+    net(() => new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify([item]) } }] }), { status: 200 }));
+    const out = await chain.callOpenAiCompatible({
+      baseUrl: 'https://integrate.api.nvidia.com/v1',
+      apiKey: 'k_123456',
+      model: NEMOTRON_SUPER,
+      prompt: 'p',
+      responseSchema: { type: 'OBJECT', properties: { items: { type: 'ARRAY', items: { type: 'OBJECT' } } }, required: ['items'] },
+      jsonMode: 'prompt',
+    });
+    expect(JSON.parse(out.text).items).toHaveLength(1);
+    expect(JSON.parse(out.text).items[0].text).toBe(item.text);
+  });
+
+  it('retries once with doubled max_tokens when finish_reason=length truncates JSON mid-output', async () => {
+    const n = net((_c, i) =>
+      i === 1
+        ? new Response(
+            JSON.stringify({ choices: [{ finish_reason: 'length', message: { content: '{"text": "She has lived' } }] }),
+            { status: 200 }
+          )
+        : new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(item) } }] }), { status: 200 })
+    );
+    const out = await chain.callOpenAiCompatible({
+      baseUrl: 'https://integrate.api.nvidia.com/v1',
+      apiKey: 'k_123456',
+      model: NEMOTRON_SUPER,
+      prompt: 'p',
+      maxCompletionTokens: 500,
+      responseSchema: { type: 'OBJECT', properties: { text: { type: 'STRING' } }, required: ['text'] },
+      jsonMode: 'prompt',
+    });
+    expect(JSON.parse(out.text).text).toBe(item.text);
+    expect(n.calls).toHaveLength(2);
+    expect(n.calls[1].body.max_tokens).toBe(1000);
+  });
+});
+

@@ -864,3 +864,55 @@ html.projector.dark .dark\:text-slate-500[class*="hover:text-"]:not(:hover) { co
 .gc-special-card {
   animation: gc-special-card 2600ms ease-out backwards;
 }
+
+/* Luxury casino medallion specular sheen (compositor-only, paused in Calm Mode) */
+@keyframes gc-medallion-sweep {
+  0% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+  20% { opacity: 0.75; }
+  60% { opacity: 0.75; }
+  100% { transform: translateX(240%) skewX(-24deg); opacity: 0; }
+}
+.gc-medallion-sheen {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 251, 235, 0.55) 50%, transparent 100%);
+  transform: translateX(-140%) skewX(-24deg);
+  animation: gc-medallion-sweep 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s 1 both;
+}
+
+/* Tactile casino rubber-stamp verdict impact + flash ring */
+@keyframes gc-verdict-stamp {
+  0% { transform: scale(1.85) rotate(-14deg); opacity: 0; }
+  58% { transform: scale(0.94) rotate(-5deg); opacity: 1; }
+  78% { transform: scale(1.04) rotate(-6.5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-5.5deg); opacity: 1; }
+}
+@keyframes gc-verdict-ring {
+  0% { transform: scale(0.85); opacity: 0.75; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+.gc-verdict-stamp {
+  animation: gc-verdict-stamp 420ms cubic-bezier(0.2, 0.9, 0.3, 1.15) 80ms both;
+}
+.gc-verdict-ring {
+  animation: gc-verdict-ring 620ms ease-out 180ms both;
+}
+
+/* Lightweight 240ms phone banner glide */
+@keyframes gc-phone-banner-in {
+  0% { transform: translateY(-8px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.gc-phone-banner-in {
+  animation: gc-phone-banner-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Restrained metallic sheen sweep on the 1st-place podium block */
+@keyframes gc-podium-shimmer {
+  0% { transform: translateX(-130%) skewX(-20deg); opacity: 0; }
+  30% { opacity: 0.5; }
+  100% { transform: translateX(230%) skewX(-20deg); opacity: 0; }
+}
+.gc-podium-shimmer {
+  background: linear-gradient(90deg, transparent 0%, rgba(254, 240, 138, 0.45) 50%, transparent 100%);
+  animation: gc-podium-shimmer 1.4s ease-in-out 0.35s 1 both;
+}
+

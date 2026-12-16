@@ -12,6 +12,9 @@ import ActionButton from '../components/ActionButton';
 import TextInput from '../components/TextInput';
 import { LENGTH_PRESETS, estimateMinutes } from '../game/gameLength';
 import { specialHandsPlan } from '../game/specialHands';
+import { SpecialHandCrest } from '../components/SpecialHandCrest';
+import { PowerUpIcon } from '../components/PowerUpIcon';
+import { FormatIcon, GameGlyph, type GameGlyphName } from '../components/GameIcons';
 import { getCefrTopicRuleSpec } from '../utils/cefrGrammarMatrix';
 import type { StoredQuality } from '../show/quality';
 import { RANDOM_THEME, isRandomTheme, withFixedTheme, withRandomTheme } from '../game/randomTheme';
@@ -363,7 +366,9 @@ export function SetupScreen({
                   }}
                   className={`p-4 rounded-gc text-left flex items-start gap-3 ${optionBase} ${isSelected ? optionOn : optionOff}`}
                 >
-                  <span className="w-10 h-10 shrink-0 rounded-full bg-gc-line/[0.06] grid place-items-center text-[22px] leading-none" aria-hidden="true">{fmt.icon}</span>
+                  <span className="w-10 h-10 shrink-0 rounded-full bg-gc-line/[0.06] grid place-items-center" aria-hidden="true">
+                    <FormatIcon format={fmt.id} className="w-8 h-8" />
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className="text-gc-body font-bold">{fmt.label}</span>
@@ -436,7 +441,7 @@ export function SetupScreen({
                         <span className={`w-6 h-6 rounded-full grid place-items-center ${isChecked ? 'bg-gc-gold text-gc-on-gold' : 'bg-gc-line/[0.08]'}`}>
                           {isChecked ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : null}
                         </span>
-                        <span aria-hidden="true">{subFmt.icon}</span>
+                        <FormatIcon format={subFmt.id} className="w-5 h-5" />
                         {subFmt.shortLabel}
                       </button>
                     );
@@ -502,9 +507,9 @@ export function SetupScreen({
           {/* The three ways to win, side by side; what the chosen one needs sits in one wide panel below. */}
           <div className="mt-4 grid md:grid-cols-3 gap-2.5">
             {([
-              { mode: 'rounds' as const, icon: '⏳', title: 'Set number of hands', text: 'The most money after the last hand wins.' },
-              { mode: 'lastPlayer' as const, icon: '👑', title: 'Last player standing', text: 'Play until only one player has money left.' },
-              { mode: 'targetAmount' as const, icon: '🎯', title: 'Target amount', text: 'The first player to reach the target wins.' },
+              { mode: 'rounds' as const, glyph: 'hourglass' as GameGlyphName, title: 'Set number of hands', text: 'The most money after the last hand wins.' },
+              { mode: 'lastPlayer' as const, glyph: 'crown' as GameGlyphName, title: 'Last player standing', text: 'Play until only one player has money left.' },
+              { mode: 'targetAmount' as const, glyph: 'target' as GameGlyphName, title: 'Target amount', text: 'The first player to reach the target wins.' },
             ]).map(opt => {
               const isSelected = gameMode === opt.mode;
               return (
@@ -515,7 +520,9 @@ export function SetupScreen({
                   onClick={() => { playSound('click'); setGameMode(opt.mode); }}
                   className={`p-4 text-left flex items-start gap-3 rounded-gc ${optionBase} ${isSelected ? optionOn : optionOff}`}
                 >
-                  <span className="w-10 h-10 shrink-0 rounded-full bg-gc-line/[0.06] grid place-items-center text-[22px] leading-none" aria-hidden="true">{opt.icon}</span>
+                  <span className="w-10 h-10 shrink-0 rounded-full bg-gc-line/[0.06] grid place-items-center" aria-hidden="true">
+                    <GameGlyph name={opt.glyph} className="w-6 h-6" />
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className="text-gc-body font-bold">{opt.title}</span>
@@ -609,7 +616,7 @@ export function SetupScreen({
                         className={`rounded-gc-sm border p-3 transition-colors ${live ? 'border-gc-gold/50 bg-gc-gold/[0.08]' : 'border-gc-line/[0.1] bg-gc-line/[0.03]'}`}
                       >
                         <span className="flex items-center gap-2">
-                          <span className={`text-[20px] leading-none ${live ? '' : 'grayscale opacity-60'}`} aria-hidden="true">{item.icon}</span>
+                          <SpecialHandCrest hand={item.hand} size="sm" className={live ? '' : 'grayscale opacity-50'} />
                           <span className={`text-gc-small font-bold ${live ? 'text-gc-ink' : 'text-gc-quiet'}`}>{item.title}</span>
                         </span>
                         <span className={`mt-2 inline-block rounded-md px-2 py-0.5 text-gc-cap font-bold ${live ? 'bg-gc-gold text-gc-on-gold' : 'bg-gc-line/[0.08] text-gc-quiet'}`}>
@@ -804,8 +811,8 @@ export function SetupScreen({
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-1.5" aria-label="Power-ups in the deck">
             {selectedPowerUps.slice(0, 16).map(k => (
-              <span key={k} className="w-9 h-9 rounded-full bg-gc-line/[0.06] grid place-items-center text-[18px] leading-none" title={POWER_UPS[k]?.name}>
-                {POWER_UPS[k]?.icon}
+              <span key={k} className="w-9 h-9 rounded-full bg-gc-line/[0.06] grid place-items-center leading-none" title={POWER_UPS[k]?.name}>
+                <PowerUpIcon powerUpKey={k} size="md" />
               </span>
             ))}
             {selectedPowerUps.length > 16 && (

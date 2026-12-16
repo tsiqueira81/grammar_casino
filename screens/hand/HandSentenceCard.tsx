@@ -13,12 +13,25 @@ import * as GeminiService from '../../services/geminiService';
 import { sentenceStatus } from '../../game/aiStatus';
 import { SpotErrorSentence, WordTiles, newFormatTask } from '../../components/NewFormatSentence';
 import { STICKY_TOP_PX } from '../layout';
+import type { SpecialHand } from '../../game/specialHands';
+import { SpecialHandCrest } from '../../components/SpecialHandCrest';
+import { PowerUpIcon } from '../../components/PowerUpIcon';
+import { FormatIcon, GameGlyph, type GameGlyphName } from '../../components/GameIcons';
+
+const DRAWER_TAB_GLYPH: Record<SettingsModalTab, GameGlyphName> = {
+  topic: 'topicBook',
+  level: 'levelBars',
+  theme: 'themeMask',
+  format: 'target',
+  ai: 'aiSpark',
+};
 
 export interface HandSentenceCardProps {
   sentenceHeaderRef: React.RefObject<HTMLDivElement>;
   isSentenceHeaderStuck: boolean;
   currentHandFormatBadge: string;
   specialHandLabel: string;
+  currentSpecialHand?: SpecialHand | null;
   handsLeftLabel: string;
   currentQuestionType: QuestionType;
   handleCopySentence: () => void;
@@ -52,6 +65,7 @@ export function HandSentenceCard({
   isSentenceHeaderStuck,
   currentHandFormatBadge,
   specialHandLabel,
+  currentSpecialHand,
   handsLeftLabel,
   currentQuestionType,
   handleCopySentence,
@@ -110,8 +124,8 @@ export function HandSentenceCard({
           {/* Front of the card, shown while the next sentence is dealt */}
           <div className="card-reveal-front">
              <div className={`casino-back-pattern h-full w-full rounded-gc-lg flex flex-col items-center justify-center gap-3 p-8 ${isLoading ? 'animate-pulse' : ''}`}>
-                <div className="w-14 h-14 rounded-full border border-[#f1cf72]/60 bg-black/25 grid place-items-center text-3xl text-[#f1cf72] select-none" aria-hidden="true">
-                  ♠
+                <div className="w-14 h-14 rounded-full bg-black/25 grid place-items-center select-none" aria-hidden="true">
+                  <GameGlyph name="spadeCrest" className="w-14 h-14" />
                 </div>
                 <p className="text-gc-lead font-semibold text-[#f8f4ea] select-none">
                   {isLoading ? 'Dealing the next sentence…' : 'Next sentence'}
@@ -136,12 +150,13 @@ export function HandSentenceCard({
                   {isSentenceHeaderStuck ? (
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-gc-line/[0.1]">
                       <div className="flex flex-wrap items-center gap-2 min-w-0">
-                        <span className="inline-flex items-center h-6 px-2.5 rounded-full bg-gc-gold text-gc-on-gold text-gc-cap font-bold whitespace-nowrap">
-                          Hand {currentRound}{gameMode === 'rounds' ? ` of ${totalRounds}` : ''} · {currentHandFormatBadge}{specialHandLabel ? ` · ${specialHandLabel}` : secondLookRound === currentRound ? ' · Second look' : ''}{handsLeftLabel ? ` · ${handsLeftLabel}` : ''}
+                        <span className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-gc-gold text-gc-on-gold text-gc-cap font-bold whitespace-nowrap">
+                          {currentSpecialHand && <SpecialHandCrest hand={currentSpecialHand} size="xs" className="!text-gc-on-gold" />}
+                          <span>Hand {currentRound}{gameMode === 'rounds' ? ` of ${totalRounds}` : ''} · {currentHandFormatBadge}{specialHandLabel ? ` · ${specialHandLabel}` : secondLookRound === currentRound ? ' · Second look' : ''}{handsLeftLabel ? ` · ${handsLeftLabel}` : ''}</span>
                         </span>
                         {currentQuestionType === 'keyWordTransformation' && currentSentence.baseWord && (
                           <span className="inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-gc-gold/20 border border-gc-gold/50 text-gc-money font-extrabold text-gc-cap tracking-wider whitespace-nowrap">
-                            <span aria-hidden="true">🔑</span>
+                            <GameGlyph name="keyWord" className="w-4 h-4" />
                             <span>Key word: {currentSentence.baseWord.toUpperCase()}</span>
                             <span className="hidden md:inline font-semibold text-gc-quiet tracking-normal">· 2 to 6 words</span>
                           </span>
@@ -193,8 +208,9 @@ export function HandSentenceCard({
                     </div>
                   ) : (
                     <div className="flex justify-center">
-                      <span className="inline-flex items-center h-8 px-3.5 rounded-full bg-gc-gold text-gc-on-gold text-gc-small font-bold whitespace-nowrap">
-                        Hand {currentRound}{gameMode === 'rounds' ? ` of ${totalRounds}` : ''} · {currentHandFormatBadge}{specialHandLabel ? ` · ${specialHandLabel}` : secondLookRound === currentRound ? ' · Second look' : ''}{handsLeftLabel ? ` · ${handsLeftLabel}` : ''}
+                      <span className="inline-flex items-center gap-2 h-8 px-3.5 rounded-full bg-gc-gold text-gc-on-gold text-gc-small font-bold whitespace-nowrap">
+                        {currentSpecialHand && <SpecialHandCrest hand={currentSpecialHand} size="xs" className="!text-gc-on-gold" />}
+                        <span>Hand {currentRound}{gameMode === 'rounds' ? ` of ${totalRounds}` : ''} · {currentHandFormatBadge}{specialHandLabel ? ` · ${specialHandLabel}` : secondLookRound === currentRound ? ' · Second look' : ''}{handsLeftLabel ? ` · ${handsLeftLabel}` : ''}</span>
                       </span>
                     </div>
                   )}
@@ -250,7 +266,7 @@ export function HandSentenceCard({
                             {currentSentence.baseWord && (
                               <div className="pt-1 flex items-center justify-center gap-2.5 flex-wrap">
                                 <span className={`inline-flex items-center gap-1.5 ${isProjectorMode ? 'px-4 py-1.5 text-lg' : 'px-3.5 py-1 text-gc-body'} rounded-full bg-gc-gold text-gc-on-gold font-extrabold tracking-wider`}>
-                                  <span aria-hidden="true">🔑</span>
+                                  <GameGlyph name="keyWord" className="w-5 h-5" />
                                   <span>Key word: {currentSentence.baseWord.toUpperCase()}</span>
                                 </span>
                                 <span className="text-gc-small text-gc-quiet">
@@ -272,8 +288,9 @@ export function HandSentenceCard({
                       >
                         {isSentenceHiddenForListening ? (
                           <span data-testid="listening-hidden" className="not-italic font-sans flex flex-col items-center gap-3">
-                            <span className={isSentenceHeaderStuck ? 'text-gc-lead font-bold' : 'text-3xl sm:text-4xl font-bold'}>
-                              <span aria-hidden="true">🎧 </span>Listen to the sentence.
+                            <span className={`inline-flex items-center gap-2.5 ${isSentenceHeaderStuck ? 'text-gc-lead font-bold' : 'text-3xl sm:text-4xl font-bold'}`}>
+                              <GameGlyph name="listening" className={isSentenceHeaderStuck ? 'w-6 h-6' : 'w-9 h-9'} />
+                              <span>Listen to the sentence.</span>
                             </span>
                             {!isSentenceHeaderStuck && (
                               <span className="flex flex-wrap justify-center gap-2.5 text-gc-body">
@@ -350,8 +367,10 @@ export function HandSentenceCard({
                         <span className={metaChip}>
                           {activeFormatConfig.shortLabel}
                           {activeFormatConfig.id === 'mixed' && (
-                            <span className="text-gc-cap">
-                              ({getEffectiveMixedFormats(settings.mixedFormats).map(q => CHALLENGE_FORMATS.find(f => f.id === q)?.icon).filter(Boolean).join('')})
+                            <span className="inline-flex items-center gap-0.5 ml-0.5">
+                              {getEffectiveMixedFormats(settings.mixedFormats).map(q => (
+                                <FormatIcon key={q} format={q} className="w-4 h-4" />
+                              ))}
                             </span>
                           )}
                           {nextFormatConfig && (
@@ -360,9 +379,15 @@ export function HandSentenceCard({
                               getEffectiveMixedFormats(nextRoundSettings?.mixedFormats).join(',') !==
                                 getEffectiveMixedFormats(settings.mixedFormats).join(','))
                           ) && (
-                            <span className={nextTag}>
-                              Next: {nextFormatConfig.shortLabel}
-                              {nextFormatConfig.id === 'mixed' && ` (${getEffectiveMixedFormats(nextRoundSettings?.mixedFormats).map(q => CHALLENGE_FORMATS.find(f => f.id === q)?.icon).filter(Boolean).join('')})`}
+                            <span className={`${nextTag} gap-1`}>
+                              <span>Next: {nextFormatConfig.shortLabel}</span>
+                              {nextFormatConfig.id === 'mixed' && (
+                                <span className="inline-flex items-center gap-0.5">
+                                  {getEffectiveMixedFormats(nextRoundSettings?.mixedFormats).map(q => (
+                                    <FormatIcon key={q} format={q} className="w-3.5 h-3.5" />
+                                  ))}
+                                </span>
+                              )}
                             </span>
                           )}
                         </span>
@@ -404,7 +429,9 @@ export function HandSentenceCard({
                                 className={`group flex items-center gap-3 w-full min-h-[60px] ${drawerCell} hover:border-gc-gold/60 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gc-turn`}
                                 title={`Change the ${row.label.toLowerCase()}`}
                               >
-                                <span className="w-9 h-9 shrink-0 rounded-full bg-gc-line/[0.07] grid place-items-center text-[18px] leading-none" aria-hidden="true">{row.icon}</span>
+                                <span className="w-9 h-9 shrink-0 rounded-full bg-gc-line/[0.07] grid place-items-center" aria-hidden="true">
+                                  <GameGlyph name={DRAWER_TAB_GLYPH[row.tab]} className="w-5 h-5" />
+                                </span>
                                 <span className="flex-1 min-w-0">
                                   <span className="block text-gc-cap font-semibold text-gc-quiet">{row.label}</span>
                                   <span className={`block text-gc-small font-bold truncate ${row.warn ? 'text-gc-loss' : 'text-gc-ink'}`}>{row.value}</span>
@@ -505,7 +532,7 @@ export function HandSentenceCard({
                                         e.stopPropagation();
                                         handleTogglePowerUpInDeck(key);
                                       }}
-                                      className={`relative w-9 h-9 rounded-full grid place-items-center text-[18px] leading-none border transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gc-turn ${
+                                      className={`relative w-9 h-9 rounded-full grid place-items-center leading-none border transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gc-turn ${
                                         isActive && !isFormatDisabled
                                           ? 'bg-gc-gold/15 border-gc-gold/60 hover:scale-110'
                                           : 'border-gc-line/[0.14] opacity-35 grayscale hover:opacity-75'
@@ -513,7 +540,7 @@ export function HandSentenceCard({
                                       title={`${powerUp.name}: ${whyNotNow || (isActive ? 'on' : 'off')}`}
                                       aria-label={`${powerUp.name}${whyNotNow ? ` (${whyNotNow.toLowerCase()})` : ''}`}
                                     >
-                                      {powerUp.icon}
+                                      <PowerUpIcon powerUpKey={key} size="md" />
                                     </button>
                                   </PowerUpTooltip>
                                 );

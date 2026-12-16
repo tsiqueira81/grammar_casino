@@ -7,6 +7,7 @@ import { MultiplayerRoundTimerFrame } from '../../components/TurnTimer';
 import { SettingsModalTab } from '../../components/RoundSettingsModal';
 import * as GeminiService from '../../services/geminiService';
 import { sentenceStatus } from '../../game/aiStatus';
+import { GameGlyph } from '../../components/GameIcons';
 
 export interface HandTurnBarProps {
   isTurnTimerEnabled: boolean;
@@ -109,9 +110,10 @@ export function HandTurnBar({
                     <span className={`h-8 pl-1.5 pr-3 rounded-full text-gc-small font-semibold border flex items-center gap-1.5 ${badgeClass}`}>
                       <PlayerAvatar value={p.avatar} size="xs" />
                       <span>{p.name}</span>
-                      <span className="text-[10px]">
-                        {frozen ? '❄️' : st === 'running' ? '⏱️' : st === 'paused' ? '⏸' : st === 'locked' ? '🔒' : '⏳'}
-                      </span>
+                      <GameGlyph
+                        name={frozen ? 'frostCrystal' : st === 'running' ? 'timerClock' : st === 'paused' ? 'pause' : st === 'locked' ? 'lock' : 'hourglass'}
+                        className="w-3.5 h-3.5"
+                      />
                     </span>
                   </React.Fragment>
                 );

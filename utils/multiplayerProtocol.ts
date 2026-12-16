@@ -27,6 +27,7 @@ import {
   NON_OFFENSIVE_TARGETED_POWER_UPS,
 } from '../constants';
 import { isGapType, isOptionType, isTypedAnswerType } from '../game/questionTypes';
+import type { SpecialHand } from '../game/specialHands';
 import type { TeacherRemoteView } from '../game/teacherRemote';
 
 export interface MultiplayerSeat {
@@ -392,6 +393,7 @@ export interface BuildPlayerViewsParams {
 
 /** Package G6: what a phone shows for a special hand. */
 export interface SpecialHandBanner {
+  hand?: SpecialHand;
   title: string;
   rule: string;
   icon: string;

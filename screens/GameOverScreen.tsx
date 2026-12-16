@@ -9,6 +9,8 @@ import GrammarReportCard from '../components/GrammarReportCard';
 import { CEREMONY_DONE, drawMoment, placeShown, type CeremonyStage } from '../game/ceremony';
 import { buildReport, classResultLine } from '../game/report';
 import { computeAwards } from '../game/awards';
+import { AwardMedallion, PodiumCrownCrest } from '../components/AwardMedallion';
+import { GameGlyph } from '../components/GameIcons';
 import { logEvent } from '../utils/debugLog';
 import type { SoundEffect } from '../types';
 
@@ -115,6 +117,12 @@ export function GameOverScreen({
       )}
     </p>
 
+    {everyoneBust && (
+      <div className={`mt-6 flex justify-center ${reveal(winnerShown)}`} aria-hidden="true">
+        <GameGlyph name="houseVault" className="w-16 h-16 drop-shadow-[0_4px_14px_rgba(229,178,58,0.3)]" />
+      </div>
+    )}
+
     {podium.length > 0 && !everyoneBust && (
       <ol className="mt-10 flex items-end justify-center gap-2.5 sm:gap-5" aria-label="Top three players">
         {podiumOrder.map((p, idx) => {
@@ -128,18 +136,21 @@ export function GameOverScreen({
               data-shown={placeShown(st.place, stage) ? 'true' : 'false'}
             >
               <span className="sr-only">Place {st.place}: </span>
-              {isFirst && winner && <span className="text-[30px] sm:text-[38px] leading-none mb-1" aria-hidden="true">👑</span>}
-              <span className={`${st.avatar} rounded-full bg-gc-card p-1 grid place-items-center leading-none ring-4 ${isFirst ? 'ring-gc-gold' : 'ring-gc-line/20'} shadow-gc-1`} aria-hidden="true">
+              {isFirst && winner && <PodiumCrownCrest className="mb-1.5" />}
+              <span className={`${st.avatar} rounded-full bg-gc-card p-1 grid place-items-center leading-none ring-4 ${isFirst ? 'ring-gc-gold shadow-[0_0_24px_rgba(241,207,114,0.35)]' : 'ring-gc-line/20'} shadow-gc-1`} aria-hidden="true">
                 <PlayerAvatar value={p.avatar} size={isFirst ? '2xl' : 'xl'} className="w-full h-full" animated={isFirst} />
               </span>
               <span className={`mt-2 max-w-full truncate font-bold text-gc-ink ${isFirst ? 'text-gc-title' : 'text-gc-body sm:text-gc-lead'}`}>{p.name}</span>
               <span className="text-gc-small sm:text-gc-body font-bold text-gc-money tabular-nums">${p.money.toLocaleString()}</span>
               <span
-                className={`mt-2 w-full ${st.block} rounded-t-gc grid place-items-start justify-center pt-3 border border-b-0 ${
-                  isFirst ? 'bg-gc-gold/25 border-gc-gold/50' : 'bg-gc-line/[0.07] border-gc-line/[0.14]'
+                className={`relative overflow-hidden mt-2 w-full ${st.block} rounded-t-gc grid place-items-start justify-center pt-3 border border-b-0 ${
+                  isFirst ? 'bg-gradient-to-b from-gc-gold/30 to-gc-gold/15 border-gc-gold/60' : 'bg-gc-line/[0.07] border-gc-line/[0.14]'
                 }`}
               >
-                <span className={`font-extrabold tabular-nums ${isFirst ? 'text-gc-money text-[36px] sm:text-[44px]' : 'text-gc-quiet text-[28px] sm:text-[32px]'} leading-none`}>
+                {isFirst && placeShown(1, stage) && (
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-1/2 gc-podium-shimmer" />
+                )}
+                <span className={`relative font-logo font-bold tabular-nums ${isFirst ? 'text-gc-money text-[36px] sm:text-[44px]' : 'text-gc-quiet text-[28px] sm:text-[32px]'} leading-none`}>
                   {st.place}
                 </span>
               </span>
@@ -155,11 +166,15 @@ export function GameOverScreen({
       if (awards.length === 0) return null;
       return (
         <ul className={`mt-6 mx-auto max-w-3xl p-0 list-none grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 ${reveal(stage >= CEREMONY_DONE)}`} data-testid="awards" aria-label="Awards">
-          {awards.map(a => (
-            <li key={a.id} className="gc-surface rounded-gc-lg px-3 py-4 text-center">
-              <div className="text-[34px] leading-none" aria-hidden="true">{a.icon}</div>
-              <div className="mt-2 text-gc-small font-bold text-gc-quiet">{a.title}</div>
-              <div className="text-gc-lead font-extrabold text-gc-ink break-words">{a.name}</div>
+          {awards.map((a, idx) => (
+            <li
+              key={a.id}
+              className="gc-surface rounded-gc-lg px-3 py-4 text-center border border-gc-gold/25 hover:border-gc-gold/55 transition-[border-color,transform] duration-gc-fast hover:-translate-y-0.5"
+              style={{ transitionDelay: stage >= CEREMONY_DONE ? `${idx * 55}ms` : '0ms' }}
+            >
+              <AwardMedallion id={a.id} />
+              <div className="mt-2 font-logo text-gc-cap font-bold uppercase tracking-[0.08em] text-gc-gold">{a.title}</div>
+              <div className="mt-0.5 text-gc-lead font-extrabold text-gc-ink break-words">{a.name}</div>
               <div className="text-gc-cap text-gc-quiet">{a.detail}</div>
             </li>
           ))}

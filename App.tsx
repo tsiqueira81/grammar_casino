@@ -55,6 +55,8 @@ import MultiplayerLobbyModal from './components/MultiplayerLobbyModal';
 import StudentControllerView from './components/StudentControllerView';
 import CloudManagerModal, { CloudManagerTab } from './components/CloudManagerModal';
 import BroadcastCutIn, { BroadcastCutInPayload } from './components/BroadcastCutIn';
+import SpecialHandStinger from './components/SpecialHandStinger';
+import { PowerUpIcon, findPowerUpKeyByName } from './components/PowerUpIcon';
 import ThemeAmbience from './components/ThemeAmbience';
 import type { ChipTossEvent, PotSweepEvent, JackpotEvent, BoomerangArcEvent, Seat3DState } from './components/Tabletop3DOverlay';
 // three.js is only needed on the teacher's table, so phones never download it.
@@ -2714,6 +2716,7 @@ export function App() {
         }
         setActiveCutIn({
           id: `${playerId}-${powerUpKey}-${Date.now()}`,
+          powerUpKey,
           attackerName: player.name,
           attackerAvatar: player.avatar,
           powerUpName: powerUp.name,
@@ -3302,6 +3305,7 @@ export function App() {
     }
     setActiveCutIn({
       id: `${playerId}-${targetId}-${powerUpKey}-${Date.now()}`,
+      powerUpKey: targetHasBoomerang ? 'BOOMERANG' : powerUpKey,
       attackerName: targetHasBoomerang ? targetPlayer.name : sourcePlayer.name,
       attackerAvatar: targetHasBoomerang ? targetPlayer.avatar : sourcePlayer.avatar,
       targetName: targetHasBoomerang ? sourcePlayer.name : targetPlayer.name,
@@ -3791,6 +3795,7 @@ export function App() {
       paused: isPaused,
       specialHand: currentSpecialHand
         ? {
+            hand: currentSpecialHand,
             title: SPECIAL_HAND_INFO[currentSpecialHand].title,
             rule: SPECIAL_HAND_INFO[currentSpecialHand].rule,
             icon: SPECIAL_HAND_INFO[currentSpecialHand].icon,
@@ -5222,19 +5227,12 @@ export function App() {
             winnerName: winner?.name ?? null,
           })}
         />
-        {specialHandCard && (
-          <div
-            className="fixed inset-0 z-[60] pointer-events-none grid place-items-center p-4"
-            role="status"
-            data-testid="special-hand-card"
-          >
-            <div className="gc-panel gc-special-card rounded-gc-lg px-8 py-6 text-center shadow-gc-2 border border-gc-gold/50">
-              <div className="text-[44px] leading-none" aria-hidden="true">{SPECIAL_HAND_INFO[specialHandCard.hand].icon}</div>
-              <p className="mt-2 font-logo text-[40px] leading-tight font-bold text-gc-gold">{SPECIAL_HAND_INFO[specialHandCard.hand].title}</p>
-              <p className="mt-1 text-gc-lead font-semibold text-gc-ink">{SPECIAL_HAND_INFO[specialHandCard.hand].rule}</p>
-            </div>
-          </div>
-        )}
+        <SpecialHandStinger
+          hand={specialHandCard?.hand ?? null}
+          roundKey={specialHandCard?.round ?? 0}
+          calmMode={isCalmMode}
+          onDismiss={() => setSpecialHandCard(null)}
+        />
         {showCoach && (
           <FirstRunCoach
             onClose={closeCoach}
@@ -5488,7 +5486,10 @@ export function App() {
           </div> 
         </Modal> 
       )}
-      {showPowerUpModal && 
+      {showPowerUpModal && (() => {
+        const modalPowerUpKey = findPowerUpKeyByName(showPowerUpModal.title);
+        const modalFallbackIcon = showPowerUpModal.icon || (modalPowerUpKey ? POWER_UPS[modalPowerUpKey]?.icon : undefined);
+        return (
         <Modal 
             title={showPowerUpModal.title} 
             onClose={() => setShowPowerUpModal(null)} 
@@ -5496,22 +5497,24 @@ export function App() {
             hideCloseButton
         > 
             <div className="text-center py-4"> 
-                <div className="text-7xl mb-6 filter drop-shadow-lg flex justify-center">
+                <div className="mb-6 filter drop-shadow-lg flex justify-center">
                   <PowerUpTooltip
-                    icon={showPowerUpModal.icon || POWER_UPS[Object.keys(POWER_UPS).find(k => POWER_UPS[k as PowerUpKey].name === showPowerUpModal.title) as PowerUpKey]?.icon}
+                    powerUpKey={modalPowerUpKey}
+                    icon={modalFallbackIcon}
                     name={showPowerUpModal.title}
                     description={showPowerUpModal.message}
                     placement="bottom"
                   >
-                    <span className="cursor-help hover:scale-110 transition-transform inline-block">
-                      {showPowerUpModal.icon || POWER_UPS[Object.keys(POWER_UPS).find(k => POWER_UPS[k as PowerUpKey].name === showPowerUpModal.title) as PowerUpKey]?.icon}
+                    <span className="cursor-help hover:scale-110 transition-transform inline-flex">
+                      <PowerUpIcon powerUpKey={modalPowerUpKey} fallbackIcon={modalFallbackIcon} size="xl" sheen />
                     </span>
                   </PowerUpTooltip>
                 </div> 
                 <p className="text-gc-lead text-gc-ink font-medium leading-relaxed whitespace-pre-line">{showPowerUpModal.message}</p> 
             </div> 
         </Modal>
-      }
+        );
+      })()}
       {resumeOffer && (
         <Modal title="Welcome back" onClose={() => setResumeOffer(null)} playSound={playSound} hideOkButton>
           <p className="text-gc-body text-gc-ink mb-5">An unfinished game is saved on this computer.</p>
@@ -5685,8 +5688,8 @@ export function App() {
               <div className="space-y-4"> 
                   <div className="flex justify-center mb-2">
                     <PowerUpTooltip powerUpKey={showTargetModal.powerUp} placement="bottom">
-                      <span className="text-5xl filter drop-shadow-lg cursor-help hover:scale-110 transition-transform inline-block">
-                        {powerUpInfo.icon}
+                      <span className="filter drop-shadow-lg cursor-help hover:scale-110 transition-transform inline-flex">
+                        <PowerUpIcon powerUpKey={showTargetModal.powerUp} fallbackIcon={powerUpInfo.icon} size="lg" sheen />
                       </span>
                     </PowerUpTooltip>
                   </div>

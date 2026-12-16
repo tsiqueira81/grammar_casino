@@ -7,6 +7,8 @@ import { QuestionType } from '../../types';
 import { PlayerViewPayload } from '../../utils/multiplayerProtocol';
 import SentenceText from '../SentenceText';
 import { type PowerUpSheetInfo } from '../PowerUpSheet';
+import { PowerUpIcon } from '../PowerUpIcon';
+import { GameGlyph } from '../GameIcons';
 import { SpotErrorSentence, WordTiles, newFormatTask } from '../NewFormatSentence';
 
 /** Effects on a player, shown as the power-up that caused them. */
@@ -47,8 +49,8 @@ export function PhoneSentence({
         </div>
 
         {view.isLoadingSentence || !view.sentence ? (
-          <div className="py-7 space-y-2">
-            <div className="text-3xl animate-pulse" aria-hidden="true">♠</div>
+          <div className="py-7 space-y-2 flex flex-col items-center">
+            <GameGlyph name="spadeCrest" className="w-11 h-11 animate-pulse" />
             <div className="text-gc-body font-semibold text-gc-quiet">Next hand coming…</div>
             {/* Package S4: not a blank wait: the student's money (power-ups and effects show below). */}
             <div className="text-gc-lead font-extrabold text-gc-money tabular-nums" data-testid="between-hands-money">
@@ -65,7 +67,7 @@ export function PhoneSentence({
                 </p>
                 {view.sentence.baseWord && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-gc-gold text-gc-on-gold font-extrabold text-gc-small tracking-wider">
-                    <span aria-hidden="true">🔑</span>
+                    <GameGlyph name="keyWord" className="w-4 h-4" />
                     Key word: {view.sentence.baseWord.toUpperCase()}
                   </span>
                 )}
@@ -78,8 +80,9 @@ export function PhoneSentence({
               className="m-0 font-sentence italic font-medium text-[23px] leading-[1.3] text-gc-ink text-balance"
             >
               {view.specialHand?.hidesSentence ? (
-                <span data-testid="phone-listening" className="not-italic font-sans text-gc-lead font-bold">
-                  <span aria-hidden="true">🎧 </span>Listen to the sentence on your teacher&rsquo;s screen.
+                <span data-testid="phone-listening" className="not-italic font-sans text-gc-lead font-bold inline-flex items-center justify-center gap-2">
+                  <GameGlyph name="listening" className="w-6 h-6" />
+                  <span>Listen to the sentence on your teacher&rsquo;s screen.</span>
                 </span>
               ) : qType === 'spotError' && view.sentence.options?.length === 4 ? (
                 <SpotErrorSentence parts={view.sentence.options} />
@@ -106,10 +109,11 @@ export function PhoneSentence({
                 type="button"
                 key={idx}
                 onClick={() => setSheet({ key: pu.type })}
-                className="min-h-[32px] px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-800 dark:text-purple-200 cursor-pointer"
+                className="min-h-[32px] inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full bg-purple-500/15 text-purple-800 dark:text-purple-200 cursor-pointer"
                 aria-label={`${POWER_UPS[pu.type]?.name}: what does it do?`}
               >
-                {POWER_UPS[pu.type]?.icon} {POWER_UPS[pu.type]?.name}
+                <PowerUpIcon powerUpKey={pu.type} size="xs" />
+                <span>{POWER_UPS[pu.type]?.name}</span>
               </button>
             ))}
             {(view.me.effects || []).map((e, idx) => {
@@ -121,22 +125,27 @@ export function PhoneSentence({
                   type="button"
                   key={`effect-${idx}`}
                   onClick={() => setSheet({ key, handsLeft: e.roundsLeft })}
-                  className={`min-h-[32px] px-2.5 py-1 rounded-full cursor-pointer ${harmful ? 'bg-gc-loss/15 text-gc-loss' : 'bg-gc-win/15 text-gc-win'}`}
+                  className={`min-h-[32px] inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full cursor-pointer ${harmful ? 'bg-gc-loss/15 text-gc-loss' : 'bg-gc-win/15 text-gc-win'}`}
                   aria-label={`${POWER_UPS[key].name}: what does it do?`}
                 >
-                  {POWER_UPS[key].icon} {POWER_UPS[key].name}
-                  {e.roundsLeft > 0 ? ` · ${e.roundsLeft}` : ''}
+                  <PowerUpIcon powerUpKey={key} size="xs" />
+                  <span>
+                    {POWER_UPS[key].name}
+                    {e.roundsLeft > 0 ? ` · ${e.roundsLeft}` : ''}
+                  </span>
                 </button>
               );
             })}
             {view.isBetCapped && (
-              <span className="px-2.5 py-1 rounded-full bg-gc-loss/15 text-gc-loss">
-                🧢 Bets up to ${view.betCapAmount}
+              <span className="min-h-[32px] inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full bg-gc-loss/15 text-gc-loss">
+                <PowerUpIcon powerUpKey="BET_CAP" size="xs" />
+                <span>Bets up to ${view.betCapAmount}</span>
               </span>
             )}
             {view.isHighRoller && (
-              <span className="px-2.5 py-1 rounded-full bg-gc-gold/15 text-gc-money">
-                🔥 Bet at least ${view.minBetAmount}
+              <span className="min-h-[32px] inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-full bg-gc-gold/15 text-gc-money">
+                <PowerUpIcon powerUpKey="HIGH_ROLLER" size="xs" />
+                <span>Bet at least ${view.minBetAmount}</span>
               </span>
             )}
           </div>

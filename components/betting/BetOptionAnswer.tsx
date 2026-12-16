@@ -5,6 +5,7 @@ import { Player, Bet, SoundEffect } from '../../types';
 import ActionButton from '../ActionButton';
 import TextInput from '../TextInput';
 import { QuickChipTray, WagerChipsDisplay } from '../ChipStacks';
+import { PowerUpIcon } from '../PowerUpIcon';
 
 export interface BetOptionAnswerProps {
   hasSplitBet: boolean;
@@ -65,7 +66,7 @@ export function BetOptionAnswer({
         return (
           <div className="p-3.5 rounded-gc bg-indigo-500/10 border border-indigo-500/30 dark:border-indigo-300/30 flex flex-wrap items-center justify-between gap-2 text-gc-small text-gc-ink">
             <div className="flex items-center gap-2 font-bold">
-              <span aria-hidden="true">⚖️</span>
+              <PowerUpIcon powerUpKey="SPLIT_BET" size="xs" />
               <span>
                 {isDoubleStacked
                   ? 'Split bet: all of it on one option (pays 2×)'
@@ -170,8 +171,9 @@ export function BetOptionAnswer({
                   </span>
                 </div>
                 {isEliminatedOpt ? (
-                  <span className="text-gc-cap font-bold px-2.5 py-1 rounded-full bg-gc-loss/15 text-gc-loss shrink-0 no-underline">
-                    ✂️ Cut
+                  <span className="text-gc-cap font-bold pl-1 pr-2.5 py-0.5 rounded-full bg-gc-loss/15 text-gc-loss shrink-0 no-underline inline-flex items-center gap-1">
+                    <PowerUpIcon powerUpKey="SCALPEL" size="xs" />
+                    <span>Cut</span>
                   </span>
                 ) : isPicked ? (
                   <span className={`text-gc-cap tabular-nums font-bold px-2.5 py-1 rounded-full shrink-0 ${
@@ -218,14 +220,14 @@ export function BetOptionAnswer({
         </div>
 
         {isBetCapped && (
-          <div className="text-gc-small font-semibold text-gc-money flex items-center gap-1.5 px-3 py-2 bg-gc-gold/15 rounded-gc-sm">
-            <span>🧢</span>
+          <div className="text-gc-small font-semibold text-gc-money flex items-center gap-2 px-3 py-2 bg-gc-gold/15 rounded-gc-sm">
+            <PowerUpIcon powerUpKey="BET_CAP" size="xs" />
             <span>Bet cap: you can bet up to ${effectiveBetCap} this hand.</span>
           </div>
         )}
         {isHighRoller && (
-          <div className="text-gc-small font-semibold text-gc-loss flex items-center gap-1.5 px-3 py-2 bg-gc-loss/15 rounded-gc-sm">
-            <span>🔥</span>
+          <div className="text-gc-small font-semibold text-gc-loss flex items-center gap-2 px-3 py-2 bg-gc-loss/15 rounded-gc-sm">
+            <PowerUpIcon powerUpKey="HIGH_ROLLER" size="xs" />
             <span>High roller: you must bet at least ${effectiveMinBet.toLocaleString()} (half your balance).</span>
           </div>
         )}

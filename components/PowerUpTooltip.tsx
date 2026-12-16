@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { twMerge } from '../utils/twMerge';
 import { PowerUpKey } from '../types';
 import { POWER_UPS } from '../constants';
+import { PowerUpIcon } from './PowerUpIcon';
+import { GameGlyph } from './GameIcons';
 
 interface PowerUpTooltipProps {
   powerUpKey?: PowerUpKey;
@@ -60,8 +62,8 @@ export const PowerUpTooltip: React.FC<PowerUpTooltipProps> = ({
       title={tooltipTitle}
     >
       {children || (
-        <span className="cursor-help text-base filter drop-shadow-sm hover:scale-125 transition-transform select-none">
-          {icon}
+        <span className="cursor-help filter drop-shadow-sm hover:scale-125 transition-transform select-none inline-flex">
+          <PowerUpIcon powerUpKey={powerUpKey} fallbackIcon={icon} size="xs" />
         </span>
       )}
 
@@ -74,16 +76,17 @@ export const PowerUpTooltip: React.FC<PowerUpTooltipProps> = ({
         role="tooltip"
       >
         <div className="w-56 max-w-[85vw] p-2.5 rounded-lg bg-slate-900/95 dark:bg-black/95 text-slate-100 border border-amber-400/50 shadow-2xl backdrop-blur-md text-left">
-          <div className="flex items-center gap-1.5 border-b border-amber-500/30 pb-1.5 mb-1.5">
-            <span className="text-base">{icon}</span>
+          <div className="flex items-center gap-2 border-b border-amber-500/30 pb-1.5 mb-1.5">
+            <PowerUpIcon powerUpKey={powerUpKey} fallbackIcon={icon} size="xs" />
             <span className="font-sans font-bold text-xs text-amber-400 tracking-wide truncate">
               {name}
             </span>
           </div>
 
           {targetName && (
-            <div className="text-[10px] uppercase font-bold text-sky-400 mb-1 tracking-wider">
-              🎯 Target: {targetName}
+            <div className="text-[10px] uppercase font-bold text-sky-400 mb-1 tracking-wider flex items-center gap-1">
+              <GameGlyph name="target" className="w-3 h-3" />
+              Target: {targetName}
             </div>
           )}
 

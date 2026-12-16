@@ -364,14 +364,149 @@ export function toStrictGroqResponseFormat(geminiSchema: any, schemaName: string
 }
 
 /**
- * Strips optional markdown code fences or surrounding prose from a JSON response string.
+ * Repairs common minor LLM JSON formatting flaws outside/inside string literals:
+ * - Escapes raw control characters (\n, \r, \t) inside double-quoted JSON strings.
+ * - Removes trailing commas immediately before `}` or `]` outside strings.
+ */
+function repairCommonJsonFlaws(input: string): string {
+  let out = '';
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (inString) {
+      if (escaped) {
+        out += ch;
+        escaped = false;
+      } else if (ch === '\\') {
+        out += ch;
+        escaped = true;
+      } else if (ch === '"') {
+        out += ch;
+        inString = false;
+      } else if (ch === '\n') {
+        out += '\\n';
+      } else if (ch === '\r') {
+        out += '\\r';
+      } else if (ch === '\t') {
+        out += '\\t';
+      } else {
+        out += ch;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+      continue;
+    }
+    if (ch === ',') {
+      let j = i + 1;
+      while (j < input.length && /\s/.test(input[j])) j++;
+      if (input[j] === '}' || input[j] === ']') continue;
+    }
+    out += ch;
+  }
+  return out;
+}
+
+function tryParseJsonCandidate(candidate: string): string | null {
+  const s = candidate.trim();
+  if (!s || (s[0] !== '{' && s[0] !== '[')) return null;
+  try {
+    JSON.parse(s);
+    return s;
+  } catch {
+    const repaired = repairCommonJsonFlaws(s);
+    if (repaired !== s) {
+      try {
+        JSON.parse(repaired);
+        return repaired;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
+/** Finds balanced top-level `{...}` or `[...]` substrings without being fooled by braces inside strings. */
+function collectBalancedJsonCandidates(text: string, openChar: '{' | '['): string[] {
+  const closeChar = openChar === '{' ? '}' : ']';
+  const results: string[] = [];
+  let inString = false;
+  let escaped = false;
+  let depth = 0;
+  let start = -1;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === '\\') {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      continue;
+    }
+    if (ch === openChar) {
+      if (depth === 0) start = i;
+      depth++;
+    } else if (ch === closeChar && depth > 0) {
+      depth--;
+      if (depth === 0 && start !== -1) {
+        results.push(text.slice(start, i + 1));
+        start = -1;
+      }
+    }
+  }
+  return results;
+}
+
+/**
+ * Strips optional markdown code fences or surrounding prose from a JSON response string,
+ * handling prose with stray braces, trailing commas, unclosed fences, and raw string newlines.
  */
 export function extractJsonFromText(raw: string): string {
-  const trimmed = String(raw || '').trim();
-  const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  if (fenceMatch && fenceMatch[1]) {
-    return fenceMatch[1].trim();
+  const trimmed = String(raw || '').replace(/^\uFEFF/, '').trim();
+  if (!trimmed) return trimmed;
+
+  // 1. Fast path: already valid (or lightly repairable) JSON.
+  const direct = tryParseJsonCandidate(trimmed);
+  if (direct) return direct;
+
+  // 2. Check all fenced code blocks (including unclosed trailing ```json fences).
+  const fenceRegex = /```(?:json)?\s*([\s\S]*?)(?:```|$)/gi;
+  let fenceMatch: RegExpExecArray | null;
+  while ((fenceMatch = fenceRegex.exec(trimmed)) !== null) {
+    const inner = (fenceMatch[1] || '').trim();
+    const parsedFence = tryParseJsonCandidate(inner);
+    if (parsedFence) return parsedFence;
+    for (const openChar of ['{', '['] as const) {
+      const cands = collectBalancedJsonCandidates(inner, openChar).sort((a, b) => b.length - a.length);
+      for (const cand of cands) {
+        const parsed = tryParseJsonCandidate(cand);
+        if (parsed) return parsed;
+      }
+    }
   }
+
+  // 3. Scan balanced JSON objects first, then arrays (largest valid candidate wins).
+  for (const openChar of ['{', '['] as const) {
+    const cands = collectBalancedJsonCandidates(trimmed, openChar).sort((a, b) => b.length - a.length);
+    for (const cand of cands) {
+      const parsed = tryParseJsonCandidate(cand);
+      if (parsed) return parsed;
+    }
+  }
+
+  // 4. Fallback slice when no balanced valid JSON was found (preserves error semantics for truly broken text).
   const firstBrace = trimmed.indexOf('{');
   const lastBrace = trimmed.lastIndexOf('}');
   if (firstBrace !== -1 && lastBrace > firstBrace) {

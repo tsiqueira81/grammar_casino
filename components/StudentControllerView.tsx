@@ -21,6 +21,9 @@ import { StudentRoundTimerBar, useTurnCountdown } from './TurnTimer';
 import { haptic, hapticsEnabled } from '../utils/haptics';
 import { t } from '../strings/en';
 import PowerUpSheet, { type PowerUpSheetInfo } from './PowerUpSheet';
+import { PowerUpIcon } from './PowerUpIcon';
+import { GameGlyph } from './GameIcons';
+import { SpecialHandCrest, resolveSpecialHandKey } from './SpecialHandCrest';
 import { addClockSample, clockOffset, toLocalTimer } from '../utils/clockSync';
 import { Check, Lock, LockOpen, Snowflake, X } from 'lucide-react';
 import { SFX_MUTED_STORAGE_KEY } from '../utils/soundEngine';
@@ -969,8 +972,10 @@ export const StudentControllerView: React.FC<StudentControllerViewProps> = ({
 
             {/* Out of money, or frozen */}
             {view.me.money <= 0 ? (
-              <div role="status" className="p-5 rounded-gc-lg bg-gc-loss/10 border border-gc-loss/40 text-center space-y-1">
-                <div className="text-3xl" aria-hidden="true">💸</div>
+              <div role="status" className="p-5 rounded-gc-lg bg-gc-loss/10 border border-gc-loss/40 text-center space-y-1.5">
+                <div className="flex justify-center" aria-hidden="true">
+                  <GameGlyph name="bankrupt" className="w-10 h-10" />
+                </div>
                 <div className="text-gc-lead font-extrabold text-gc-loss">
                   {view.gameMode === 'lastPlayer' ? "You're out of the game" : "You're out of money this hand"}
                 </div>
@@ -1036,19 +1041,26 @@ export const StudentControllerView: React.FC<StudentControllerViewProps> = ({
             ) : (
               <>
                 {/* Package G6: a special hand says so before the sentence */}
-                {view.specialHand && (
-                  <div
-                    role="status"
-                    data-testid="phone-special-hand"
-                    className="rounded-[16px] px-4 py-2.5 flex items-center gap-3 bg-gc-gold/[0.12] border border-gc-gold/40"
-                  >
-                    <span className="text-[24px] leading-none" aria-hidden="true">{view.specialHand.icon}</span>
-                    <span className="min-w-0 text-left">
-                      <span className="block text-gc-body font-extrabold text-gc-gold">{view.specialHand.title}</span>
-                      <span className="block text-gc-small text-gc-ink">{view.specialHand.rule}</span>
-                    </span>
-                  </div>
-                )}
+                {view.specialHand && (() => {
+                  const specialKey = resolveSpecialHandKey(view.specialHand);
+                  return (
+                    <div
+                      role="status"
+                      data-testid="phone-special-hand"
+                      className="rounded-[16px] px-4 py-2.5 flex items-center gap-3 bg-gc-gold/[0.12] border border-gc-gold/45 gc-phone-banner-in"
+                    >
+                      {specialKey ? (
+                        <SpecialHandCrest hand={specialKey} size="md" />
+                      ) : (
+                        <span className="text-[24px] leading-none" aria-hidden="true">{view.specialHand.icon}</span>
+                      )}
+                      <span className="min-w-0 text-left">
+                        <span className="block font-logo text-gc-body font-bold tracking-[0.03em] text-gc-gold">{view.specialHand.title}</span>
+                        <span className="block text-gc-small text-gc-ink">{view.specialHand.rule}</span>
+                      </span>
+                    </div>
+                  );
+                })()}
                 {/* The sentence */}
                 <PhoneSentence
                   view={view}
@@ -1062,9 +1074,9 @@ export const StudentControllerView: React.FC<StudentControllerViewProps> = ({
                 {/* Scalpel clue */}
                 {view.scalpelHint?.clozeMask && (
                   <div className="px-4 py-3 rounded-gc bg-gc-info/10 border border-gc-info/35 flex items-center justify-between gap-2 text-gc-small">
-                    <span className="font-bold text-gc-ink flex items-center gap-1.5">
-                      <span aria-hidden="true">✂️</span>
-                      Scalpel clue
+                    <span className="font-bold text-gc-ink flex items-center gap-2">
+                      <PowerUpIcon powerUpKey="SCALPEL" size="xs" />
+                      <span>Scalpel clue</span>
                     </span>
                     <span className="tabular-nums font-extrabold text-gc-body px-3 py-0.5 rounded-full bg-gc-info/15 text-gc-info tracking-wider">
                       {view.scalpelHint.clozeMask}
@@ -1076,7 +1088,10 @@ export const StudentControllerView: React.FC<StudentControllerViewProps> = ({
                 {view.peekabooSpyFeed && view.peekabooSpyFeed.length > 0 && (
                   <div className="p-4 rounded-gc bg-indigo-500/10 border border-indigo-500/30 dark:border-indigo-300/30 space-y-2 text-gc-small">
                     <div className="font-bold text-gc-ink flex items-center justify-between">
-                      <span>🕵️ Peekaboo</span>
+                      <span className="inline-flex items-center gap-2">
+                        <PowerUpIcon powerUpKey="PEEKABOO" size="xs" />
+                        <span>Peekaboo</span>
+                      </span>
                       <span className="text-gc-cap font-semibold text-gc-quiet">Live</span>
                     </div>
                     {view.peekabooSpyFeed.map((spy) => (
@@ -1101,7 +1116,10 @@ export const StudentControllerView: React.FC<StudentControllerViewProps> = ({
                 {view.audiencePollFeed && (
                   <div className="p-4 rounded-gc bg-gc-info/10 border border-gc-info/35 space-y-2.5 text-gc-small">
                     <div className="font-bold text-gc-info flex items-center justify-between gap-2">
-                      <span>📊 Ask the table (no names)</span>
+                      <span className="inline-flex items-center gap-2">
+                        <PowerUpIcon powerUpKey="AUDIENCE_POLL" size="xs" />
+                        <span>Ask the table (no names)</span>
+                      </span>
                       <span className="text-gc-cap font-semibold px-2.5 py-0.5 rounded-full bg-gc-info/15">{view.audiencePollFeed.summaryText}</span>
                     </div>
                     {view.audiencePollFeed.breakdown.length > 0 && (
@@ -1214,8 +1232,10 @@ export const StudentControllerView: React.FC<StudentControllerViewProps> = ({
       {view.pendingTarget && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
           <div ref={targetDialogRef} className="gc-panel rounded-gc-lg max-w-md w-full p-5 space-y-4 animate-gc-slide-up" role="dialog" aria-modal="true" aria-labelledby="gc-target-title">
-            <div className="text-center space-y-1">
-              <div className="text-4xl" aria-hidden="true">{POWER_UPS[view.pendingTarget.powerUp]?.icon}</div>
+            <div className="text-center space-y-1.5">
+              <div className="flex justify-center">
+                <PowerUpIcon powerUpKey={view.pendingTarget.powerUp} size="lg" sheen />
+              </div>
               <h3 id="gc-target-title" className="m-0 text-gc-title font-extrabold">
                 {POWER_UPS[view.pendingTarget.powerUp]?.name}: choose a player
               </h3>
@@ -1247,7 +1267,12 @@ export const StudentControllerView: React.FC<StudentControllerViewProps> = ({
                       <PlayerAvatar value={t.avatar} size="sm" />
                       <span className="text-left">
                         <span className="block text-gc-body font-bold text-gc-ink">{t.name}</span>
-                        {blocked && <span className="block text-gc-cap font-semibold text-gc-quiet">🛡️ Protected this hand</span>}
+                        {blocked && (
+                          <span className="inline-flex items-center gap-1 text-gc-cap font-semibold text-gc-quiet">
+                            <GameGlyph name="shieldBadge" className="w-3.5 h-3.5" />
+                            <span>Protected this hand</span>
+                          </span>
+                        )}
                       </span>
                     </span>
                     <span className="tabular-nums font-bold text-gc-money">{money(t.money)}</span>
@@ -1294,7 +1319,7 @@ export const StudentControllerView: React.FC<StudentControllerViewProps> = ({
           const key = powerUpInTitle(toast.title);
           return (
             <div key={toast.id} className="pointer-events-auto w-full max-w-md gc-surface rounded-[18px] shadow-lg px-4 py-3 flex items-start gap-3 animate-gc-slide-up" data-testid="toast">
-              <span className="text-[28px] leading-none" aria-hidden="true">{toast.icon || '✨'}</span>
+              <PowerUpIcon powerUpKey={key} fallbackIcon={toast.icon || '✨'} size="md" sheen />
               <div className="min-w-0 flex-1">
                 <p className="m-0 text-[16px] font-extrabold text-gc-ink">{toast.title}</p>
                 <p className="m-0 text-[15px] text-gc-ink whitespace-pre-line">{toast.message}</p>

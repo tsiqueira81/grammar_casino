@@ -5,6 +5,8 @@ import { ANSWER_INPUT_PROPS } from '../../utils/answerInputProps';
 import { Player, Bet, SoundEffect } from '../../types';
 import TextInput from '../TextInput';
 import { QuickChipTray, WagerChipsDisplay } from '../ChipStacks';
+import { PowerUpIcon } from '../PowerUpIcon';
+import { GameGlyph } from '../GameIcons';
 
 export interface BetSplitAnswerProps {
   wagerInputRef: React.RefObject<HTMLInputElement>;
@@ -60,7 +62,10 @@ export function BetSplitAnswer({
     <>
       <div className="p-5 rounded-gc bg-indigo-500/[0.07] border border-indigo-500/30 dark:border-indigo-300/30 relative overflow-hidden">
         <div className="flex justify-between items-center mb-4 relative z-10">
-           <h4 className="text-gc-lead font-bold text-gc-ink flex items-center gap-2"><span aria-hidden="true">⚖️</span> Split bet</h4>
+           <h4 className="text-gc-lead font-bold text-gc-ink flex items-center gap-2">
+             <PowerUpIcon powerUpKey="SPLIT_BET" size="sm" />
+             <span>Split bet</span>
+           </h4>
            <span className="text-gc-cap text-gc-quiet">Put some on Valid and some on Flawed</span>
         </div>
 
@@ -137,8 +142,9 @@ export function BetSplitAnswer({
            <div className="mt-4 animate-fade-in text-left relative z-10">
               <label className="block text-gc-small font-bold text-gc-ink mb-1.5">
                 {hasDoubleOrNothing ? (
-                  <span className="text-amber-600 dark:text-amber-400 font-extrabold">
-                    🎲 Double or Nothing: correction required for 3× win
+                  <span className="text-amber-600 dark:text-amber-400 font-extrabold inline-flex items-center gap-1.5">
+                    <PowerUpIcon powerUpKey="DOUBLE_OR_NOTHING" size="xs" />
+                    <span>Double or Nothing: correction required for 3× win</span>
                   </span>
                 ) : (
                   'Bonus: write the corrected sentence'
@@ -179,8 +185,9 @@ export function BetSplitAnswer({
                 }`}
               />
               {hasDoubleOrNothing && !bet?.userCorrection?.trim() && (
-                <p className="mt-1.5 text-gc-cap font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-gc-sm px-2.5 py-1.5">
-                  ⚠️ Heads up: With Double or Nothing active, flagging a Flawed sentence without a valid correction results in a −1.5× loss.
+                <p className="mt-1.5 text-gc-cap font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-gc-sm px-2.5 py-1.5 flex items-center gap-1.5">
+                  <GameGlyph name="warning" className="w-4 h-4" />
+                  <span>Heads up: With Double or Nothing active, flagging a Flawed sentence without a valid correction results in a −1.5× loss.</span>
                 </p>
               )}
            </div>

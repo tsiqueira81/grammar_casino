@@ -7,6 +7,7 @@ import { CEFR_LEVELS, GRAMMAR_TOPICS } from '../../constants';
 import ActionButton from '../ActionButton';
 import { CloudCuratedSentence } from '../../services/firebaseService';
 import { isGapType, isOptionType, questionTypeLabel } from '../../game/questionTypes';
+import { FormatIcon } from '../GameIcons';
 
 export interface CloudSentencesTabProps {
   activeTab: CloudManagerTab;
@@ -110,17 +111,21 @@ export function CloudSentencesTab({
             {/* Format Breakdown & One-Click Cloud Seeder */}
             <div className="pt-2.5 border-t border-gc-line/[0.1] flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5 text-gc-cap text-gc-quiet tabular-nums">
-                <span className="px-2 py-0.5 rounded bg-gc-bg/60 border border-gc-line/[0.12]">
-                  ⚖️ Binary: <strong>{staticCounts.binaryCount}</strong>
+                <span className="px-2 py-0.5 rounded bg-gc-bg/60 border border-gc-line/[0.12] inline-flex items-center gap-1">
+                  <FormatIcon format="binary" className="w-4 h-4" />
+                  <span>Binary: <strong>{staticCounts.binaryCount}</strong></span>
                 </span>
-                <span className="px-2 py-0.5 rounded bg-gc-bg/60 border border-gc-line/[0.12]">
-                  🔠/✍️ Cloze: <strong>{staticCounts.clozeCount}</strong>
+                <span className="px-2 py-0.5 rounded bg-gc-bg/60 border border-gc-line/[0.12] inline-flex items-center gap-1">
+                  <FormatIcon format="multipleChoice" className="w-4 h-4" />
+                  <span>Cloze: <strong>{staticCounts.clozeCount}</strong></span>
                 </span>
-                <span className="px-2 py-0.5 rounded bg-gc-bg/60 border border-gc-line/[0.12]">
-                  🧬 Word Form: <strong>{staticCounts.wordFormationCount}</strong>
+                <span className="px-2 py-0.5 rounded bg-gc-bg/60 border border-gc-line/[0.12] inline-flex items-center gap-1">
+                  <FormatIcon format="wordFormation" className="w-4 h-4" />
+                  <span>Word Form: <strong>{staticCounts.wordFormationCount}</strong></span>
                 </span>
-                <span className="px-2 py-0.5 rounded bg-gc-bg/60 border border-gc-line/[0.12]">
-                  🔑 Key Word: <strong>{staticCounts.keyWordTransformationCount}</strong>
+                <span className="px-2 py-0.5 rounded bg-gc-bg/60 border border-gc-line/[0.12] inline-flex items-center gap-1">
+                  <FormatIcon format="keyWordTransformation" className="w-4 h-4" />
+                  <span>Key Word: <strong>{staticCounts.keyWordTransformationCount}</strong></span>
                 </span>
               </div>
 
@@ -307,18 +312,21 @@ export function CloudSentencesTab({
                         <span className="px-2 py-0.5 rounded-full bg-gc-gold/15 border border-gc-gold/40 text-gc-ink">
                           {item.topic} &middot; {item.level}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full bg-gc-line/[0.08] text-gc-quiet">
-                          {item.questionType === 'spotError' || item.questionType === 'wordOrder'
-                            ? questionTypeLabel(item.questionType)
-                            : isOptionType(item.questionType)
-                            ? '🔠 MC Cloze'
-                            : item.questionType === 'openCloze'
-                              ? '✍️ Open Cloze'
-                              : item.questionType === 'wordFormation'
-                                ? `🧬 Word Form (${item.baseWord || 'ROOT'})`
-                                : item.questionType === 'keyWordTransformation'
-                                  ? `🔑 Key Word (${item.baseWord || 'KEY'})`
-                                  : '⚖️ Right or Wrong'}
+                        <span className="px-2 py-0.5 rounded-full bg-gc-line/[0.08] text-gc-quiet inline-flex items-center gap-1">
+                          <FormatIcon format={item.questionType || 'binary'} className="w-3.5 h-3.5" />
+                          <span>
+                            {item.questionType === 'spotError' || item.questionType === 'wordOrder'
+                              ? questionTypeLabel(item.questionType)
+                              : isOptionType(item.questionType)
+                              ? 'MC Cloze'
+                              : item.questionType === 'openCloze'
+                                ? 'Open Cloze'
+                                : item.questionType === 'wordFormation'
+                                  ? `Word Form (${item.baseWord || 'ROOT'})`
+                                  : item.questionType === 'keyWordTransformation'
+                                    ? `Key Word (${item.baseWord || 'KEY'})`
+                                    : 'Right or Wrong'}
+                          </span>
                         </span>
                         {isCloze ? (
                           <span className="px-2 py-0.5 rounded-full bg-gc-win/15 text-gc-win">
