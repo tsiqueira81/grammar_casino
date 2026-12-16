@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BAR, LAYER_MIX, LOBBY_TRACK_URL, createMusicEngine, layerForStep, midiToHz, notesForBar } from '../utils/musicEngine';
+import { BAR, LAYER_MIX, LAYER_TRACK_URLS, LOBBY_TRACK_URL, createMusicEngine, layerForStep, midiToHz, notesForBar } from '../utils/musicEngine';
 
 // Package V6: the music bed, with a fake audio clock.
 function installFakeAudio() {
@@ -144,13 +144,14 @@ describe('music follows the timer and the voice (package V6)', () => {
   });
 });
 
-describe('lobby MP3 track', () => {
-  it('plays the lobby MP3 on the lobby layer, pauses it for gameplay, and updates volume/ducking', () => {
+describe('custom MP3 tracks per layer', () => {
+  it('lazy-loads each layer track, preloads tension during think, and updates volume/ducking', () => {
     const audio = installFakeAudio();
     const instances: Array<{
       src: string;
       loop: boolean;
       volume: number;
+      currentTime: number;
       play: ReturnType<typeof vi.fn>;
       pause: ReturnType<typeof vi.fn>;
       listeners: Record<string, () => void>;
@@ -160,6 +161,7 @@ describe('lobby MP3 track', () => {
       loop = false;
       preload = '';
       volume = 1;
+      currentTime = 12;
       listeners: Record<string, () => void> = {};
       play = vi.fn(() => Promise.resolve());
       pause = vi.fn();
@@ -176,8 +178,8 @@ describe('lobby MP3 track', () => {
     const engine = createMusicEngine(0.5);
     engine.start();
     expect(engine.isPlaying()).toBe(true);
-    expect(instances).toHaveLength(1);
-    expect(instances[0].src).toBe(LOBBY_TRACK_URL);
+    // Only lobby is loaded on start (lazy loading)
+    expect(instances.map((i) => i.src)).toEqual([LOBBY_TRACK_URL]);
     expect(instances[0].loop).toBe(true);
     expect(instances[0].play).toHaveBeenCalledTimes(1);
     expect(instances[0].volume).toBeCloseTo(0.25);
@@ -186,29 +188,57 @@ describe('lobby MP3 track', () => {
     engine.duck(0.3);
     expect(instances[0].volume).toBeCloseTo(0.075);
 
+    // Switching to think pauses lobby, loads think, and warms up tension
     engine.setLayer('think');
     expect(instances[0].pause).toHaveBeenCalledTimes(1);
-    expect(audio.scheduled.length).toBeGreaterThan(0);
+    expect(instances.map((i) => i.src)).toEqual([
+      LAYER_TRACK_URLS.lobby,
+      LAYER_TRACK_URLS.think,
+      LAYER_TRACK_URLS.tension,
+    ]);
+    expect(instances[1].play).toHaveBeenCalledTimes(1);
+    expect(instances[2].play).toHaveBeenCalledTimes(0);
 
-    engine.setLayer('lobby');
-    expect(instances[0].play).toHaveBeenCalledTimes(2);
+    // Switching to tension pauses think and restarts tension from 0
+    engine.setLayer('tension');
+    expect(instances[1].pause).toHaveBeenCalledTimes(1);
+    expect(instances[2].currentTime).toBe(0);
+    expect(instances[2].play).toHaveBeenCalledTimes(1);
+
+    // Switching to celebrate lazy-loads celebrate and restarts from 0
+    engine.setLayer('celebrate');
+    expect(instances[2].pause).toHaveBeenCalledTimes(1);
+    expect(instances.map((i) => i.src)).toEqual([
+      LAYER_TRACK_URLS.lobby,
+      LAYER_TRACK_URLS.think,
+      LAYER_TRACK_URLS.tension,
+      LAYER_TRACK_URLS.celebrate,
+    ]);
+    expect(instances[3].currentTime).toBe(0);
+    expect(instances[3].play).toHaveBeenCalledTimes(1);
 
     engine.stop();
-    expect(instances[0].pause).toHaveBeenCalledTimes(2);
+    expect(instances[3].pause).toHaveBeenCalledTimes(1);
     expect(engine.isPlaying()).toBe(false);
   });
 
-  it('falls back to the synthesized lounge bed if the lobby MP3 fails to load', () => {
+  it('falls back to the synthesized lounge bed if a layer MP3 fails to load', () => {
     const audio = installFakeAudio();
-    const listeners: Record<string, () => void> = {};
+    const listenersBySrc: Record<string, Record<string, () => void>> = {};
     class FailingAudio {
+      src: string;
       loop = false;
       preload = '';
       volume = 1;
+      currentTime = 0;
       play = vi.fn(() => Promise.resolve());
       pause = vi.fn();
+      constructor(src: string) {
+        this.src = src;
+        listenersBySrc[src] = {};
+      }
       addEventListener(event: string, cb: () => void) {
-        listeners[event] = cb;
+        listenersBySrc[this.src][event] = cb;
       }
     }
     (globalThis as any).Audio = FailingAudio;
@@ -216,7 +246,7 @@ describe('lobby MP3 track', () => {
     const engine = createMusicEngine(0.5);
     engine.start();
     expect(audio.scheduled).toHaveLength(0);
-    listeners.error?.();
+    listenersBySrc[LAYER_TRACK_URLS.lobby].error?.();
     expect(audio.scheduled.length).toBeGreaterThan(0);
     engine.stop();
   });

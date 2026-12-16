@@ -9,7 +9,13 @@ export type Instrument = 'bass' | 'hat' | 'keys' | 'lead' | 'pedal';
 
 export const MUSIC_VOLUME_KEY = 'grammar_casino_music_volume_v1';
 export const DEFAULT_MUSIC_VOLUME = 0.35;
-export const LOBBY_TRACK_URL = '/audio/lobby.mp3';
+export const LAYER_TRACK_URLS: Record<MusicLayer, string> = {
+  lobby: '/audio/lobby.mp3',
+  think: '/audio/think.mp3',
+  tension: '/audio/tension.mp3',
+  celebrate: '/audio/celebrate.mp3',
+};
+export const LOBBY_TRACK_URL = LAYER_TRACK_URLS.lobby;
 export const BPM = 92;
 export const BEAT = 60 / BPM;
 export const BAR = BEAT * 4;
@@ -108,8 +114,9 @@ export function createMusicEngine(initialVolume: number = DEFAULT_MUSIC_VOLUME):
   let nextBarAt = 0;
   let bar = 0;
   let noise: AudioBuffer | null = null;
-  let lobbyAudio: HTMLAudioElement | null = null;
-  let lobbyFailed = false;
+  const tracks: Partial<Record<MusicLayer, HTMLAudioElement>> = {};
+  const failedLayers = new Set<MusicLayer>();
+  let activeTrackLayer: MusicLayer | null = null;
 
   const ctor = (): Ctor | null => {
     if (typeof window === 'undefined') return null;
@@ -118,24 +125,25 @@ export function createMusicEngine(initialVolume: number = DEFAULT_MUSIC_VOLUME):
 
   const level = () => volume * volume * ducking; // perceived loudness is closer to the square
 
-  const useLobbyTrack = () =>
-    layer === 'lobby' && !lobbyFailed && typeof window !== 'undefined' && typeof Audio !== 'undefined';
+  const canUseTrack = (target: MusicLayer) =>
+    !failedLayers.has(target) && typeof window !== 'undefined' && typeof Audio !== 'undefined';
 
-  const ensureLobbyAudio = (): HTMLAudioElement | null => {
-    if (lobbyFailed || typeof Audio === 'undefined') return null;
-    if (!lobbyAudio) {
-      const a = new Audio(LOBBY_TRACK_URL);
-      a.loop = true;
-      a.preload = 'auto';
-      a.volume = level();
-      a.addEventListener?.('error', () => {
-        lobbyFailed = true;
-        lobbyAudio = null;
-        if (playing && layer === 'lobby') resumeSynth();
-      });
-      lobbyAudio = a;
-    }
-    return lobbyAudio;
+  const ensureTrack = (target: MusicLayer): HTMLAudioElement | null => {
+    if (!canUseTrack(target)) return null;
+    const existing = tracks[target];
+    if (existing) return existing;
+    const a = new Audio(LAYER_TRACK_URLS[target]);
+    a.loop = true;
+    a.preload = 'auto';
+    a.volume = level();
+    a.addEventListener?.('error', () => {
+      failedLayers.add(target);
+      delete tracks[target];
+      if (activeTrackLayer === target) activeTrackLayer = null;
+      if (playing && layer === target) resumeSynth();
+    });
+    tracks[target] = a;
+    return a;
   };
 
   const ensure = (): AudioContext | null => {
@@ -198,7 +206,9 @@ export function createMusicEngine(initialVolume: number = DEFAULT_MUSIC_VOLUME):
   const applyLevel = () => {
     const l = level();
     if (ctx && master) master.gain.setTargetAtTime(l, ctx.currentTime, 0.3);
-    if (lobbyAudio) lobbyAudio.volume = l;
+    for (const a of Object.values(tracks)) {
+      if (a) a.volume = l;
+    }
   };
 
   const pauseSynth = () => {
@@ -216,32 +226,49 @@ export function createMusicEngine(initialVolume: number = DEFAULT_MUSIC_VOLUME):
     if (!timer) timer = setInterval(schedule, TICK_MS);
   };
 
-  const stopLobbyTrack = () => {
-    if (lobbyAudio) {
+  const stopActiveTrack = () => {
+    if (!activeTrackLayer) return;
+    const a = tracks[activeTrackLayer];
+    activeTrackLayer = null;
+    if (a) {
       try {
-        lobbyAudio.pause();
+        a.pause();
       } catch {
         // ignore pause failures on detached audio elements
       }
     }
   };
 
-  const startLobbyTrack = () => {
-    const a = ensureLobbyAudio();
+  const startTrack = (target: MusicLayer) => {
+    if (activeTrackLayer && activeTrackLayer !== target) stopActiveTrack();
+    const a = ensureTrack(target);
     if (!a) {
       resumeSynth();
       return;
     }
     pauseSynth();
     if (ctx && master) master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
+    if (target === 'tension' || target === 'celebrate') {
+      try {
+        a.currentTime = 0;
+      } catch {
+        // ignore if media is not seekable yet
+      }
+    }
+    if (target === 'think') {
+      // Warm up the short tension track once gameplay begins so the 5-second countdown has no delay.
+      ensureTrack('tension');
+    }
+    activeTrackLayer = target;
     a.volume = level();
     const p = a.play();
     if (p && typeof p.catch === 'function') {
       p.catch((err: unknown) => {
         if (err && typeof err === 'object' && 'name' in err && (err as { name?: string }).name === 'AbortError') return;
-        lobbyFailed = true;
-        lobbyAudio = null;
-        if (playing && layer === 'lobby') resumeSynth();
+        failedLayers.add(target);
+        delete tracks[target];
+        if (activeTrackLayer === target) activeTrackLayer = null;
+        if (playing && layer === target) resumeSynth();
       });
     }
   };
@@ -249,9 +276,9 @@ export function createMusicEngine(initialVolume: number = DEFAULT_MUSIC_VOLUME):
   return {
     start() {
       if (playing || volume <= 0) return;
-      if (useLobbyTrack()) {
+      if (canUseTrack(layer)) {
         playing = true;
-        startLobbyTrack();
+        startTrack(layer);
         return;
       }
       const c = ensure();
@@ -262,7 +289,7 @@ export function createMusicEngine(initialVolume: number = DEFAULT_MUSIC_VOLUME):
     stop() {
       playing = false;
       pauseSynth();
-      stopLobbyTrack();
+      stopActiveTrack();
       if (ctx && master) master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
     },
     setKey(semitones) {
@@ -271,12 +298,12 @@ export function createMusicEngine(initialVolume: number = DEFAULT_MUSIC_VOLUME):
     },
     setLayer(next) {
       const prev = layer;
-      layer = next; // takes effect from the next bar for synth, or switches track for lobby
+      layer = next; // takes effect from the next bar for synth, or switches MP3 track
       if (!playing || prev === next) return;
-      if (useLobbyTrack()) {
-        startLobbyTrack();
-      } else if (prev === 'lobby') {
-        stopLobbyTrack();
+      if (canUseTrack(next)) {
+        startTrack(next);
+      } else {
+        stopActiveTrack();
         resumeSynth();
       }
     },
