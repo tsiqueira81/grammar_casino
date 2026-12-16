@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BAR, LAYER_MIX, createMusicEngine, layerForStep, midiToHz, notesForBar } from '../utils/musicEngine';
+import { BAR, LAYER_MIX, LOBBY_TRACK_URL, createMusicEngine, layerForStep, midiToHz, notesForBar } from '../utils/musicEngine';
 
 // Package V6: the music bed, with a fake audio clock.
 function installFakeAudio() {
@@ -43,6 +43,7 @@ function installFakeAudio() {
 afterEach(() => {
   vi.useRealTimers();
   delete (globalThis as any).window;
+  delete (globalThis as any).Audio;
 });
 
 describe('the notes', () => {
@@ -140,5 +141,83 @@ describe('music follows the timer and the voice (package V6)', () => {
     expect(musicDuckFor('IN_GAME', true)).toBe(0.35);
     expect(musicDuckFor('RESULTS', false)).toBe(0.3);
     expect(musicDuckFor('RESULTS', true)).toBe(0.3);
+  });
+});
+
+describe('lobby MP3 track', () => {
+  it('plays the lobby MP3 on the lobby layer, pauses it for gameplay, and updates volume/ducking', () => {
+    const audio = installFakeAudio();
+    const instances: Array<{
+      src: string;
+      loop: boolean;
+      volume: number;
+      play: ReturnType<typeof vi.fn>;
+      pause: ReturnType<typeof vi.fn>;
+      listeners: Record<string, () => void>;
+    }> = [];
+    class FakeAudio {
+      src: string;
+      loop = false;
+      preload = '';
+      volume = 1;
+      listeners: Record<string, () => void> = {};
+      play = vi.fn(() => Promise.resolve());
+      pause = vi.fn();
+      constructor(src: string) {
+        this.src = src;
+        instances.push(this);
+      }
+      addEventListener(event: string, cb: () => void) {
+        this.listeners[event] = cb;
+      }
+    }
+    (globalThis as any).Audio = FakeAudio;
+
+    const engine = createMusicEngine(0.5);
+    engine.start();
+    expect(engine.isPlaying()).toBe(true);
+    expect(instances).toHaveLength(1);
+    expect(instances[0].src).toBe(LOBBY_TRACK_URL);
+    expect(instances[0].loop).toBe(true);
+    expect(instances[0].play).toHaveBeenCalledTimes(1);
+    expect(instances[0].volume).toBeCloseTo(0.25);
+    expect(audio.scheduled).toHaveLength(0);
+
+    engine.duck(0.3);
+    expect(instances[0].volume).toBeCloseTo(0.075);
+
+    engine.setLayer('think');
+    expect(instances[0].pause).toHaveBeenCalledTimes(1);
+    expect(audio.scheduled.length).toBeGreaterThan(0);
+
+    engine.setLayer('lobby');
+    expect(instances[0].play).toHaveBeenCalledTimes(2);
+
+    engine.stop();
+    expect(instances[0].pause).toHaveBeenCalledTimes(2);
+    expect(engine.isPlaying()).toBe(false);
+  });
+
+  it('falls back to the synthesized lounge bed if the lobby MP3 fails to load', () => {
+    const audio = installFakeAudio();
+    const listeners: Record<string, () => void> = {};
+    class FailingAudio {
+      loop = false;
+      preload = '';
+      volume = 1;
+      play = vi.fn(() => Promise.resolve());
+      pause = vi.fn();
+      addEventListener(event: string, cb: () => void) {
+        listeners[event] = cb;
+      }
+    }
+    (globalThis as any).Audio = FailingAudio;
+
+    const engine = createMusicEngine(0.5);
+    engine.start();
+    expect(audio.scheduled).toHaveLength(0);
+    listeners.error?.();
+    expect(audio.scheduled.length).toBeGreaterThan(0);
+    engine.stop();
   });
 });

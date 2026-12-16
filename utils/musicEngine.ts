@@ -9,6 +9,7 @@ export type Instrument = 'bass' | 'hat' | 'keys' | 'lead' | 'pedal';
 
 export const MUSIC_VOLUME_KEY = 'grammar_casino_music_volume_v1';
 export const DEFAULT_MUSIC_VOLUME = 0.35;
+export const LOBBY_TRACK_URL = '/audio/lobby.mp3';
 export const BPM = 92;
 export const BEAT = 60 / BPM;
 export const BAR = BEAT * 4;
@@ -107,6 +108,8 @@ export function createMusicEngine(initialVolume: number = DEFAULT_MUSIC_VOLUME):
   let nextBarAt = 0;
   let bar = 0;
   let noise: AudioBuffer | null = null;
+  let lobbyAudio: HTMLAudioElement | null = null;
+  let lobbyFailed = false;
 
   const ctor = (): Ctor | null => {
     if (typeof window === 'undefined') return null;
@@ -114,6 +117,26 @@ export function createMusicEngine(initialVolume: number = DEFAULT_MUSIC_VOLUME):
   };
 
   const level = () => volume * volume * ducking; // perceived loudness is closer to the square
+
+  const useLobbyTrack = () =>
+    layer === 'lobby' && !lobbyFailed && typeof window !== 'undefined' && typeof Audio !== 'undefined';
+
+  const ensureLobbyAudio = (): HTMLAudioElement | null => {
+    if (lobbyFailed || typeof Audio === 'undefined') return null;
+    if (!lobbyAudio) {
+      const a = new Audio(LOBBY_TRACK_URL);
+      a.loop = true;
+      a.preload = 'auto';
+      a.volume = level();
+      a.addEventListener?.('error', () => {
+        lobbyFailed = true;
+        lobbyAudio = null;
+        if (playing && layer === 'lobby') resumeSynth();
+      });
+      lobbyAudio = a;
+    }
+    return lobbyAudio;
+  };
 
   const ensure = (): AudioContext | null => {
     if (ctx) return ctx;
@@ -173,25 +196,73 @@ export function createMusicEngine(initialVolume: number = DEFAULT_MUSIC_VOLUME):
   };
 
   const applyLevel = () => {
-    if (ctx && master) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.3);
+    const l = level();
+    if (ctx && master) master.gain.setTargetAtTime(l, ctx.currentTime, 0.3);
+    if (lobbyAudio) lobbyAudio.volume = l;
+  };
+
+  const pauseSynth = () => {
+    if (timer) clearInterval(timer);
+    timer = null;
+  };
+
+  const resumeSynth = () => {
+    const c = ensure();
+    if (!c) return;
+    if (c.state === 'suspended') void c.resume();
+    nextBarAt = c.currentTime + 0.05;
+    applyLevel();
+    schedule();
+    if (!timer) timer = setInterval(schedule, TICK_MS);
+  };
+
+  const stopLobbyTrack = () => {
+    if (lobbyAudio) {
+      try {
+        lobbyAudio.pause();
+      } catch {
+        // ignore pause failures on detached audio elements
+      }
+    }
+  };
+
+  const startLobbyTrack = () => {
+    const a = ensureLobbyAudio();
+    if (!a) {
+      resumeSynth();
+      return;
+    }
+    pauseSynth();
+    if (ctx && master) master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
+    a.volume = level();
+    const p = a.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch((err: unknown) => {
+        if (err && typeof err === 'object' && 'name' in err && (err as { name?: string }).name === 'AbortError') return;
+        lobbyFailed = true;
+        lobbyAudio = null;
+        if (playing && layer === 'lobby') resumeSynth();
+      });
+    }
   };
 
   return {
     start() {
       if (playing || volume <= 0) return;
+      if (useLobbyTrack()) {
+        playing = true;
+        startLobbyTrack();
+        return;
+      }
       const c = ensure();
       if (!c) return;
-      if (c.state === 'suspended') void c.resume();
       playing = true;
-      nextBarAt = c.currentTime + 0.05;
-      applyLevel();
-      schedule();
-      timer = setInterval(schedule, TICK_MS);
+      resumeSynth();
     },
     stop() {
       playing = false;
-      if (timer) clearInterval(timer);
-      timer = null;
+      pauseSynth();
+      stopLobbyTrack();
       if (ctx && master) master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.15);
     },
     setKey(semitones) {
@@ -199,7 +270,15 @@ export function createMusicEngine(initialVolume: number = DEFAULT_MUSIC_VOLUME):
       key = Math.max(-12, Math.min(12, Math.round(semitones)));
     },
     setLayer(next) {
-      layer = next; // takes effect from the next bar, so a change is always on the beat
+      const prev = layer;
+      layer = next; // takes effect from the next bar for synth, or switches track for lobby
+      if (!playing || prev === next) return;
+      if (useLobbyTrack()) {
+        startLobbyTrack();
+      } else if (prev === 'lobby') {
+        stopLobbyTrack();
+        resumeSynth();
+      }
     },
     setVolume(next) {
       volume = Math.min(1, Math.max(0, Number.isFinite(next) ? next : DEFAULT_MUSIC_VOLUME));
