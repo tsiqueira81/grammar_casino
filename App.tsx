@@ -32,10 +32,11 @@ import React, { useState, useEffect, useCallback, useRef, useMemo, useLayoutEffe
 import { clampBetInput, getBetLimits } from './game/betLimits';
 import { Player, Settings, GeneratedSentence, Bet, Hint, GameError, PowerUpKey, ActivePowerUp, ShowTargetModalPayload, ShowPowerUpModalPayload, GameMode, SoundEffect, WheelItem, RoundHistoryRecord, PlayerTurnTimer, QuestionType, ChallengeFormat } from './types';
 import { POWER_UPS, GRAMMAR_TOPICS, CEFR_LEVELS, THEMES, LOCAL_STORAGE_KEY, INITIAL_PLAYER_MONEY, MIN_TARGET_AMOUNT, DEFAULT_TARGET_AMOUNT, HINT_COST, POWERUP_COST, TAXMAN_AMOUNT, GENEROUS_GIFT_AMOUNT, BET_CAP_AMOUNT, getSubtypesForTopic, TURN_TIMER_OPTIONS, TURN_TIMER_BONUS_MS, ALL_QUESTION_TYPES, DEFAULT_MIXED_FORMATS, getEffectiveMixedFormats, CLOZE_DISABLED_POWER_UPS, BINARY_DISABLED_POWER_UPS, MP_ONLY_POWER_UPS, NON_OFFENSIVE_TARGETED_POWER_UPS } from './constants';
-import { ArrowLeft, Cloud as CloudIcon, Moon, Projector, Smartphone, Sun, Volume2, VolumeX, Wind, Pause, Play, Maximize, Minimize, Keyboard, Bot } from 'lucide-react';
+import { ArrowLeft, Cloud as CloudIcon, Info, Moon, Projector, Smartphone, Sun, Volume2, VolumeX, Wind, Pause, Play, Maximize, Minimize, Keyboard, Bot } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
 import ActionButton from './components/ActionButton';
 import Modal from './components/Modal';
+import AboutModal from './components/AboutModal';
 import { PlayerAvatar, CharacterPickerPanel } from './components/PlayerAvatar';
 import { getRandomCharacterAvatar } from './utils/characterAvatars';
 import { canCancelPowerUpTarget, canSubmitBetWithLock, createReentryGuard, drawWheelItem, isKnownAvatar, refundHint, resolvePendingPowerUp, resolveWheelResult, runAlwaysClearing, sanitizePlayerName } from './game/intents';
@@ -373,6 +374,7 @@ export function App() {
   const [pastReport, setPastReport] = useState<FinishedGame | null>(null);
   // Package T2: shortcut list and full screen for presenting.
   const [showHotkeyHelp, setShowHotkeyHelp] = useState(false);
+  const [showAboutModal, setShowAboutModal] = useState(false);
   const [showDebugLog, setShowDebugLog] = useState(false);
   // Package L4: the teacher's own sentences (kept per browser, dealt first).
   const [ownDeck, setOwnDeck] = useState<{ text: string; name: string }>(() => {
@@ -5033,6 +5035,7 @@ export function App() {
               handleOpenCloudModal={handleOpenCloudModal}
               finishedGames={finishedGames}
               setShowPastReports={setShowPastReports}
+              setShowAbout={setShowAboutModal}
             />
           );
         case 'SETTINGS':
@@ -5365,6 +5368,16 @@ export function App() {
             title="Keyboard shortcuts (?)"
           >
             <Keyboard className="w-5 h-5" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { playSound('click'); setShowAboutModal(true); }}
+            className="w-11 h-11 inline-flex items-center justify-center rounded-gc-sm bg-gc-card/80 border border-gc-line/[0.14] hover:border-gc-line/30 text-gc-ink shadow-gc-1 backdrop-blur-md transition-colors cursor-pointer"
+            aria-label="About Grammar Casino"
+            title="About Grammar Casino"
+          >
+            <Info className="w-5 h-5" aria-hidden="true" />
           </button>
 
           <button
@@ -5854,6 +5867,12 @@ export function App() {
             />
           </div>
         </Modal>
+      )}
+      {showAboutModal && (
+        <AboutModal
+          onClose={() => setShowAboutModal(false)}
+          playSound={playSound}
+        />
       )}
       {showSettingsModal && (
         <RoundSettingsModal

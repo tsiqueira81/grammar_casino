@@ -4,7 +4,7 @@ import { useGame } from '../state/gameStore';
 import { type FinishedGame } from '../game/persistence';
 import React from 'react';
 import { SoundEffect } from '../types';
-import { ArrowRight, BookOpen, Check, Cloud as CloudIcon, Smartphone, Monitor, Plus, QrCode, Pencil, X, MoreHorizontal, FolderOpen, Bot, CircleHelp } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Cloud as CloudIcon, Smartphone, Monitor, Plus, QrCode, Pencil, X, MoreHorizontal, FolderOpen, Bot, CircleHelp, Info } from 'lucide-react';
 import ActionButton from '../components/ActionButton';
 import TextInput from '../components/TextInput';
 import { PlayerAvatar } from '../components/PlayerAvatar';
@@ -49,6 +49,7 @@ export interface LobbyScreenProps {
   handleOpenCloudModal: (tab?: CloudManagerTab) => void;
   finishedGames: FinishedGame[];
   setShowPastReports: React.Dispatch<React.SetStateAction<boolean>>;
+  setShowAbout: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export function LobbyScreen({
@@ -87,6 +88,7 @@ export function LobbyScreen({
   handleOpenCloudModal,
   finishedGames,
   setShowPastReports,
+  setShowAbout,
 }: LobbyScreenProps) {
   // Package F6: the game in play comes from the store, not through props.
   const players = useGame(s => s.players);
@@ -463,6 +465,23 @@ export function LobbyScreen({
                   </span>
                 </button>
               )}
+              <div className="my-1 border-t border-gc-line/[0.1]" role="separator" />
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setIsLobbyMenuOpen(false);
+                  playSound('click');
+                  setShowAbout(true);
+                }}
+                className="w-full px-3 py-2.5 rounded-gc-sm flex items-start gap-3 text-left hover:bg-gc-line/[0.07] cursor-pointer"
+              >
+                <Info className="w-5 h-5 mt-0.5 shrink-0 text-gc-quiet" aria-hidden="true" />
+                <span>
+                  <span className="block text-gc-body font-semibold text-gc-ink">About Grammar Casino</span>
+                  <span className="block text-gc-small text-gc-quiet">Creator, version, and privacy</span>
+                </span>
+              </button>
             </div>
           </>
         )}

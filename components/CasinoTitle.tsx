@@ -12,7 +12,7 @@ export interface CasinoTitleProps {
  * Miniature Art Deco crowned-spade emblem shared by the hero marquee and compact phone lockup.
  * Pure inline SVG (zero network fetches, crisp at 4K projector scale).
  */
-const CrownSpadeCrest: React.FC<{ className?: string; idPrefix: string }> = ({
+export const CrownSpadeCrest: React.FC<{ className?: string; idPrefix: string }> = ({
   className = 'w-12 h-10',
   idPrefix,
 }) => (
