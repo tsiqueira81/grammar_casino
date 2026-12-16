@@ -95,7 +95,7 @@ export async function handleGeminiRequest(req: Request, res: Response) {
         const priorFallbackReasons: string[] = [];
         let retryFeedback = '';
 
-        // If the first draft is rejected quickly (e.g. ~1 s on Groq + Decision 1) and plenty of
+        // If the first draft is rejected quickly (e.g. ~1 s on Groq + Decision 2) and plenty of
         // budget remains, do one fast rewrite with the exact rejection reason before falling back.
         for (let attempt = 0; attempt < 2; attempt++) {
           const attemptPrompt = retryFeedback
@@ -148,7 +148,7 @@ export async function handleGeminiRequest(req: Request, res: Response) {
               if (dec.used && dec.verdict) {
                 usedDecision = true;
                 verdict = dec.verdict;
-                verifiedByLabel = dec.model || 'gemini-decision-1';
+                verifiedByLabel = dec.model || 'gemini-decision-2';
                 checkedByTwoModels = true;
               } else if (dec.note) {
                 checkNotes.push(dec.note);
@@ -325,9 +325,9 @@ Respond ONLY with the hint text.`;
             'X-AI-Meta',
             formatAiMeta({
               provider: 'gemini',
-              model: dec.model || 'gemini-decision-1',
+              model: dec.model || 'gemini-decision-2',
               latencyMs: dec.latencyMs ?? 0,
-              verifiedBy: dec.model || 'gemini-decision-1',
+              verifiedBy: dec.model || 'gemini-decision-2',
               verified: dec.result.isCorrect,
             })
           );
@@ -417,9 +417,9 @@ Respond ONLY with the JSON object matching the provided schema.`;
             'X-AI-Meta',
             formatAiMeta({
               provider: 'gemini',
-              model: decBatch.model || 'gemini-decision-1',
+              model: decBatch.model || 'gemini-decision-2',
               latencyMs: decBatch.latencyMs ?? 0,
-              verifiedBy: decBatch.model || 'gemini-decision-1',
+              verifiedBy: decBatch.model || 'gemini-decision-2',
               verified: true,
             })
           );

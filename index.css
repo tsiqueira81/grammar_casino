@@ -916,3 +916,163 @@ html.projector.dark .dark\:text-slate-500[class*="hover:text-"]:not(:hover) { co
   animation: gc-podium-shimmer 1.4s ease-in-out 0.35s 1 both;
 }
 
+/* ===== Monumental Monte Carlo Marquee Title (components/CasinoTitle.tsx) ===== */
+.gc-marquee-halo {
+  background: radial-gradient(
+    ellipse 62% 58% at 50% 45%,
+    rgba(176, 141, 87, 0.22) 0%,
+    rgba(176, 141, 87, 0.06) 52%,
+    transparent 76%
+  );
+}
+html.dark .gc-marquee-halo {
+  background: radial-gradient(
+    ellipse 64% 60% at 50% 46%,
+    rgba(241, 207, 114, 0.22) 0%,
+    rgba(20, 96, 68, 0.34) 44%,
+    transparent 76%
+  );
+}
+
+/* Tall grand capitals for the G and C of Grammar Casino */
+.gc-title-cap {
+  font-size: 1.15em;
+  display: inline-block;
+  line-height: 0.94;
+}
+
+/* Layer 1: Sculpted cast-metal 3D extrusion sitting behind the foil face */
+.gc-title-extrude {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  text-shadow:
+    0 1px 0 rgba(176, 141, 87, 0.72),
+    0 2px 0 rgba(133, 98, 42, 0.55),
+    0 4px 10px rgba(22, 35, 63, 0.22);
+}
+html.dark .gc-title-extrude {
+  text-shadow:
+    0 1px 0 #8a5c12,
+    0 2px 0 #5e3b07,
+    0 3.5px 0 #3a2203,
+    0 5px 0 rgba(4, 20, 14, 0.95),
+    0 12px 26px rgba(0, 0, 0, 0.72),
+    0 0 34px rgba(241, 207, 114, 0.24);
+}
+html.projector.dark .gc-title-extrude {
+  text-shadow:
+    0 1px 0 #9a6814,
+    0 2.5px 0 #5c3a06,
+    0 4px 0 #261502,
+    0 12px 28px rgba(0, 0, 0, 0.85),
+    0 0 38px rgba(253, 224, 71, 0.32);
+}
+
+/* Layer 2: Multi-stop chiseled metallic foil face (navy-ink & brass in light, 24K brushed gold in dark) */
+.gc-title-foil {
+  background: linear-gradient(
+    180deg,
+    #253a66 0%,
+    #16233f 46%,
+    #0d172e 52%,
+    #1f335c 82%,
+    #2e4575 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+html.dark .gc-title-foil {
+  background: linear-gradient(
+    180deg,
+    #fffdf4 0%,
+    #fef0b3 18%,
+    #f2cb68 42%,
+    #c1871d 51%,
+    #e8bd53 68%,
+    #fff4c2 86%,
+    #b9801c 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+html.projector.dark .gc-title-foil {
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #fef4b8 22%,
+    #fde047 46%,
+    #d49b22 54%,
+    #f7d96c 76%,
+    #fffbeb 94%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Compact phone variant foil */
+.gc-title-foil-compact {
+  background: linear-gradient(180deg, #253a66 0%, #16233f 65%, #0e182f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(176, 141, 87, 0.45));
+}
+html.dark .gc-title-foil-compact {
+  background: linear-gradient(180deg, #fffdf4 0%, #fae492 36%, #d9a433 64%, #f4d274 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
+}
+
+/* Layer 3: Clipped specular light sweep gliding periodically across the metallic letters */
+@keyframes gc-title-glint-sweep {
+  0%, 10% { background-position: 135% 0; opacity: 0; }
+  16% { opacity: 0.92; }
+  34% { background-position: -35% 0; opacity: 0.92; }
+  40%, 100% { background-position: -35% 0; opacity: 0; }
+}
+.gc-title-glint-layer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.14) 44%,
+    rgba(255, 251, 235, 0.88) 50%,
+    rgba(255, 255, 255, 0.14) 56%,
+    transparent 62%
+  );
+  background-size: 260% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: gc-title-glint-sweep 6.8s cubic-bezier(0.25, 0.9, 0.35, 1) 0.55s infinite;
+  will-change: background-position, opacity;
+}
+html:not(.dark) .gc-title-glint-layer {
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    rgba(217, 165, 54, 0.18) 44%,
+    rgba(255, 245, 200, 0.9) 50%,
+    rgba(217, 165, 54, 0.18) 56%,
+    transparent 62%
+  );
+  background-size: 260% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+

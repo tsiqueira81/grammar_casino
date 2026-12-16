@@ -68,7 +68,7 @@ beforeEach(() => {
   setKeys(KEYS);
   for (const k of TIMING_KEYS) delete process.env[k];
   Object.assign(process.env, NVIDIA_FIRST);
-  // Existing text-chain tests assert Groq/NVIDIA text checkers directly; Decision 1 has its own suite in tests/decisionEngine.test.ts.
+  // Existing text-chain tests assert Groq/NVIDIA text checkers directly; Decision 2 has its own suite in tests/decisionEngine.test.ts.
   process.env.AI_DECISION_ENABLED = 'false';
   providers.aiBreaker.reset();
   groqUtils.clearGroqKeyCooldowns();

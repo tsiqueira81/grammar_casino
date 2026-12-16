@@ -73,7 +73,7 @@ const postGemini = (body: object) =>
 
 const metaOf = (res: Response) => JSON.parse(res.headers.get('x-ai-meta') || '{}');
 
-describe('Decision 1 pure rubrics & calibrated gates', () => {
+describe('Decision 2 pure rubrics & calibrated gates', () => {
   it('supports closed-ended blind checking for binary, multipleChoice, and keyWordTransformation only', () => {
     expect(supportsDecisionBlindCheck('binary')).toBe(true);
     expect(supportsDecisionBlindCheck('multipleChoice')).toBe(true);
@@ -308,7 +308,7 @@ describe('Decision 1 pure rubrics & calibrated gates', () => {
   });
 });
 
-describe('Decision 1 server integration, failover & kill-switch', () => {
+describe('Decision 2 server integration, failover & kill-switch', () => {
   const validBinaryItem = {
     text: 'She has lived in Lisbon since 2019.',
     isCorrect: true,
@@ -349,7 +349,7 @@ describe('Decision 1 server integration, failover & kill-switch', () => {
     return calls;
   }
 
-  it('uses Decision 1 as primary blind checker for single binary and KWT hands without calling Groq text checker', async () => {
+  it('uses Decision 2 as primary blind checker for single binary and KWT hands without calling Groq text checker', async () => {
     const groqCalls = mockGroqWriter(validKwtItem);
     const decisionCalls: number[] = [];
     setDecisionRunner(async (req, model) => {
@@ -376,10 +376,10 @@ describe('Decision 1 server integration, failover & kill-switch', () => {
     expect(body.checkedBy).toBe('two models');
     expect(groqCalls).toHaveLength(1); // Writer only; no text checker call!
     expect(decisionCalls).toEqual([5]); // meaning, natural, split, cefr, topic
-    expect(metaOf(res)).toMatchObject({ verifiedBy: 'gemini-decision-1', verified: 'yes' });
+    expect(metaOf(res)).toMatchObject({ verifiedBy: 'gemini-decision-2', verified: 'yes' });
   });
 
-  it('rejects a single binary sentence with 422 fallback when Decision 1 flags ambiguity', async () => {
+  it('rejects a single binary sentence with 422 fallback when Decision 2 flags ambiguity', async () => {
     mockGroqWriter(validBinaryItem);
     setDecisionRunner(async (_req, model) => ({
       model,
@@ -397,11 +397,11 @@ describe('Decision 1 server integration, failover & kill-switch', () => {
     const body = await res.json();
     expect(body.fallback).toBe(true);
     expect(body.error).toMatch(/ambiguous grammaticality/);
-    expect(metaOf(res).verifiedBy).toBe('gemini-decision-1');
+    expect(metaOf(res).verifiedBy).toBe('gemini-decision-2');
     expect(metaOf(res).fallbackReason).toContain('p=0.51');
   });
 
-  it('verifies a multi-item batch in ONE Decision 1 call and drops only rejected items', async () => {
+  it('verifies a multi-item batch in ONE Decision 2 call and drops only rejected items', async () => {
     const secondItem = {
       ...validBinaryItem,
       text: 'Hardly had they arrived at the station when the train departed.',
@@ -438,7 +438,7 @@ describe('Decision 1 server integration, failover & kill-switch', () => {
     expect(data.items).toHaveLength(1);
     expect(data.rejected).toBe(1);
     expect(data.items[0].checkedBy).toBe('two models');
-    expect(metaOf(res)).toMatchObject({ verifiedBy: 'gemini-decision-1' });
+    expect(metaOf(res)).toMatchObject({ verifiedBy: 'gemini-decision-2' });
     expect(metaOf(res).fallbackReason).toContain('batch: 1 kept, 1 replaced (item 2: CEFR drift (scored C1 for B1))');
   });
 
@@ -476,7 +476,7 @@ describe('Decision 1 server integration, failover & kill-switch', () => {
     expect(metaOf(res).fallbackReason).toBe('batch: 1 kept, 3 replaced (2 ambiguous, 1 CEFR drift)');
   });
 
-  it('falls back seamlessly to Groq text checker when Decision 1 hits 429 and rests only gemini-decision breaker', async () => {
+  it('falls back seamlessly to Groq text checker when Decision 2 hits 429 and rests only gemini-decision breaker', async () => {
     const calls: any[] = [];
     vi.stubGlobal(
       'fetch',
@@ -510,7 +510,7 @@ describe('Decision 1 server integration, failover & kill-switch', () => {
     expect(metaOf(res).fallbackReason).toMatch(/gemini-decision 429 busy/);
   });
 
-  it('grades verifyCorrection via Decision 1 and serves cached duplicate submissions with zero repeat calls', async () => {
+  it('grades verifyCorrection via Decision 2 and serves cached duplicate submissions with zero repeat calls', async () => {
     let decisionRuns = 0;
     setDecisionRunner(async (_req, model) => {
       decisionRuns++;
@@ -535,17 +535,17 @@ describe('Decision 1 server integration, failover & kill-switch', () => {
     const first = await postGemini(payload);
     expect(first.status).toBe(200);
     expect(await first.json()).toMatchObject({ isCorrect: true, feedback: expect.stringMatching(/Valid fix/) });
-    expect(metaOf(first)).toMatchObject({ provider: 'gemini', model: 'gemini-decision-1' });
+    expect(metaOf(first)).toMatchObject({ provider: 'gemini', model: 'gemini-decision-2' });
     expect(decisionRuns).toBe(1);
 
-    // Identical answer with extra whitespace hits cache -> 0 extra Decision 1 calls!
+    // Identical answer with extra whitespace hits cache -> 0 extra Decision 2 calls!
     const second = await postGemini({ ...payload, userCorrection: '  she has   gone to Lisbon. ' });
     expect(second.status).toBe(200);
     expect(metaOf(second).provider).toBe('cache');
     expect(decisionRuns).toBe(1);
   });
 
-  it('grades verifyOpenClozeBatch via deterministic pre-gates + ONE Decision 1 call for remaining candidates', async () => {
+  it('grades verifyOpenClozeBatch via deterministic pre-gates + ONE Decision 2 call for remaining candidates', async () => {
     let evaluatedQuestions: string[] = [];
     setDecisionRunner(async (req, model) => {
       evaluatedQuestions = Object.keys(req.questions);
@@ -571,7 +571,7 @@ describe('Decision 1 server integration, failover & kill-switch', () => {
       mark1Parts: ['wish I'],
       mark2Parts: ['had studied'],
       candidateWords: [
-        'wish I had studied', // passes pre-gate -> sent to Decision 1 as c0
+        'wish I had studied', // passes pre-gate -> sent to Decision 2 as c0
         'wished I had studied', // fails pre-gate locally (altered key word) -> 0 marks without AI!
         'wish', // fails pre-gate locally (< 2 words) -> 0 marks without AI!
       ],
@@ -583,7 +583,7 @@ describe('Decision 1 server integration, failover & kill-switch', () => {
     expect(results['wish i had studied']).toMatchObject({ isCorrect: true, marks: 2 });
     expect(results['wished i had studied']).toMatchObject({ isCorrect: false, marks: 0, feedback: expect.stringMatching(/key word/i) });
     expect(results['wish']).toMatchObject({ isCorrect: false, marks: 0, feedback: expect.stringMatching(/2 and 6 words/i) });
-    expect(metaOf(res)).toMatchObject({ provider: 'gemini', model: 'gemini-decision-1' });
+    expect(metaOf(res)).toMatchObject({ provider: 'gemini', model: 'gemini-decision-2' });
   });
 
   it('respects AI_DECISION_ENABLED=false kill-switch, placeholder keys, and missing GEMINI_API_KEY zero-latency bypass', () => {
@@ -621,7 +621,7 @@ describe('Decision 1 server integration, failover & kill-switch', () => {
     expect(metaOf(res).fallbackReason).toContain('gemini-decision 400 (API key not valid. Please pass a valid API key.)');
   });
 
-  it('caps live single-hand Decision 1 timeout to <= 3.5 s and fails over cleanly to Groq text checker on timeout', async () => {
+  it('caps live single-hand Decision 2 timeout to <= 3.5 s and fails over cleanly to Groq text checker on timeout', async () => {
     let seenTimeoutMs = 0;
     const calls: any[] = [];
     vi.stubGlobal(
@@ -659,7 +659,7 @@ describe('Decision 1 server integration, failover & kill-switch', () => {
     expect(metaOf(res).fallbackReason).toContain('gemini-decision timeout');
   });
 
-  it('rejects an off-topic Third Conditional for "Past Simple vs Present Perfect" via Decision 1 topic gate', async () => {
+  it('rejects an off-topic Third Conditional for "Past Simple vs Present Perfect" via Decision 2 topic gate', async () => {
     const offTopicItem = {
       text: 'If I had watched the finale, I would have known the twist.',
       isCorrect: true,

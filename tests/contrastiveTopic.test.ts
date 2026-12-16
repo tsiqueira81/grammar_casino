@@ -140,7 +140,7 @@ describe('contrastive prompt & batch slot generation', () => {
   });
 });
 
-describe('contrastive verification (quick rules, text checker, and Decision 1)', () => {
+describe('contrastive verification (quick rules, text checker, and Decision 2)', () => {
   const ambiguousEngineer = {
     text: 'The engineer _____ test the battery before it works.',
     correctAnswer: 'must',
@@ -196,7 +196,7 @@ describe('contrastive verification (quick rules, text checker, and Decision 1)',
     expect(vGood.ok).toBe(true);
   });
 
-  it('Decision 1 supports contrastive Open Cloze blindly and rejects when a rival scores high', () => {
+  it('Decision 2 supports contrastive Open Cloze blindly and rejects when a rival scores high', () => {
     expect(supportsDecisionBlindCheck('openCloze')).toBe(false);
     expect(supportsDecisionBlindCheck('openCloze', ['can', 'must'])).toBe(true);
 
@@ -245,7 +245,7 @@ describe('contrastive verification (quick rules, text checker, and Decision 1)',
   });
 });
 
-describe('end-to-end /api/gemini contrastive Open Cloze batch with Decision 1', () => {
+describe('end-to-end /api/gemini contrastive Open Cloze batch with Decision 2', () => {
   const ENV_KEYS = ['GROQ_API_KEY', 'NVIDIA_API_KEY', 'NVIDIA_CHECKER_API_KEY', 'GEMINI_API_KEY', 'API_KEY', 'AI_DECISION_ENABLED'];
   const saved: Record<string, string | undefined> = {};
   let server: typeof import('../server');
@@ -279,7 +279,7 @@ describe('end-to-end /api/gemini contrastive Open Cloze batch with Decision 1', 
     vi.unstubAllGlobals();
   });
 
-  it('filters out ambiguous "can or must" batch items via Decision 1 and strips loose extra acceptedAnswers', async () => {
+  it('filters out ambiguous "can or must" batch items via Decision 2 and strips loose extra acceptedAnswers', async () => {
     const items = [
       {
         text: 'The engineer _____ test the battery before it works.',
@@ -360,11 +360,11 @@ describe('end-to-end /api/gemini contrastive Open Cloze batch with Decision 1', 
     expect(data.items[1].acceptedAnswers).toEqual(['can']);
 
     const meta = JSON.parse(res.headers.get('x-ai-meta') || '{}');
-    expect(meta.verifiedBy).toBe('gemini-decision-1');
+    expect(meta.verifiedBy).toBe('gemini-decision-2');
     expect(meta.fallbackReason).toContain('rival target can also fits the gap (p=0.89)');
   });
 
-  it('auto-retries once on a single-hand Decision 1 rejection with the rejection feedback before falling back', async () => {
+  it('auto-retries once on a single-hand Decision 2 rejection with the rejection feedback before falling back', async () => {
     const weakDraft = {
       text: 'Travelers _____ carry a lantern in the dark forest.',
       correctAnswer: 'should',
@@ -436,6 +436,6 @@ describe('end-to-end /api/gemini contrastive Open Cloze batch with Decision 1', 
 
     const meta = JSON.parse(res.headers.get('x-ai-meta') || '{}');
     expect(meta.verified).toBe('yes');
-    expect(meta.verifiedBy).toBe('gemini-decision-1');
+    expect(meta.verifiedBy).toBe('gemini-decision-2');
   });
 });

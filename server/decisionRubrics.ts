@@ -1,4 +1,4 @@
-// Pure, zero-dependency Gemini Decision 1 builders, deterministic pre-gates,
+// Pure, zero-dependency Gemini Decision 2 builders, deterministic pre-gates,
 // calibrated probability evaluators, and structured rubric feedback generators.
 // Keeps all grading and verification math testable without network or SDK calls.
 import type { GeneratedSentence, QuestionType } from '../types';
@@ -113,9 +113,9 @@ export function decisionThresholds(): DecisionThresholds {
 }
 
 /**
- * Question formats checked by Decision 1 before students see them.
+ * Question formats checked by Decision 2 before students see them.
  * General Open Cloze and Word Formation stay on generative text checkers so they can discover `extraAnswers`.
- * Contrastive Open Cloze topics (e.g. "can or must", "for vs since") DO use Decision 1 to verify
+ * Contrastive Open Cloze topics (e.g. "can or must", "for vs since") DO use Decision 2 to verify
  * that the intended word fits AND every contrasted rival word fails in context.
  */
 export function supportsDecisionBlindCheck(type: QuestionType, contrastiveTargets?: string[]): boolean {
@@ -183,7 +183,7 @@ export interface DecisionVerdict extends Verdict {
 }
 
 /**
- * Builds a single shared-input Decision 1 payload for 1..15 items.
+ * Builds a single shared-input Decision 2 payload for 1..15 items.
  * Strictly preserves blindness: `isCorrect`, `correction`, `correctAnswer`, and `explanation`
  * are NEVER included in `input` for `binary` or `multipleChoice`.
  */
@@ -378,7 +378,7 @@ export function buildBlindCheckRequest(entries: BlindCheckEntry[]): DecisionRequ
 }
 
 /**
- * Evaluates a single item's Decision 1 answers against balanced calibrated thresholds
+ * Evaluates a single item's Decision 2 answers against balanced calibrated thresholds
  * (ambiguity rejection + 2-level CEFR drift gate).
  */
 export function evaluateBlindCheckItem(
@@ -724,7 +724,7 @@ export function evaluateCorrectionGrade(
   const spelling = getNoul(answers, 'spelling_ok');
 
   if (!fixes || !natural || !meaning || !spelling) {
-    throw new Error('Incomplete Decision 1 grading response for verifyCorrection');
+    throw new Error('Incomplete Decision 2 grading response for verifyCorrection');
   }
 
   const diagnostics = `fix=${fmtP(fixes.noul)} nat=${fmtP(natural.noul)} mean=${fmtP(meaning.noul)} spell=${fmtP(spelling.noul)}`;
@@ -975,7 +975,7 @@ export function evaluateBatchGrade(
       const h2Gram = getNoul(answers, `c${id}_h2_gram`);
       const h2Spell = getNoul(answers, `c${id}_h2_spell`);
       if (!h1Gram || !h1Spell || !h2Gram || !h2Spell) {
-        throw new Error(`Incomplete Decision 1 KWT grading for candidate ${id}`);
+        throw new Error(`Incomplete Decision 2 KWT grading for candidate ${id}`);
       }
       const h1G = h1Gram.noul >= thresholds.gradePassMin;
       const h1S = h1Spell.noul >= thresholds.gradePassMin;
@@ -1011,7 +1011,7 @@ export function evaluateBatchGrade(
       const gram = getNoul(answers, `c${id}_gram`);
       const spell = getNoul(answers, `c${id}_spell`);
       if (!derived || !gram || !spell) {
-        throw new Error(`Incomplete Decision 1 Word Formation grading for candidate ${id}`);
+        throw new Error(`Incomplete Decision 2 Word Formation grading for candidate ${id}`);
       }
       const okDerived = derived.noul >= thresholds.gradePassMin;
       const okGram = gram.noul >= thresholds.gradePassMin;
@@ -1037,7 +1037,7 @@ export function evaluateBatchGrade(
     const gram = getNoul(answers, `c${id}_gram`);
     const ctx = getNoul(answers, `c${id}_ctx`);
     if (!gram || !ctx) {
-      throw new Error(`Incomplete Decision 1 Open Cloze grading for candidate ${id}`);
+      throw new Error(`Incomplete Decision 2 Open Cloze grading for candidate ${id}`);
     }
     const okGram = gram.noul >= thresholds.gradePassMin;
     const okCtx = ctx.noul >= thresholds.gradePassMin;

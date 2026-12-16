@@ -39,7 +39,7 @@ export const DEFAULT_MODELS = {
   geminiText: ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite'],
   /** Checks what Gemini wrote: a different Gemini model. */
   geminiChecker: ['gemini-3.8-flash', 'gemini-4-argon'],
-  geminiDecision: 'gemini-decision-1',
+  geminiDecision: 'gemini-decision-2',
   geminiTts: ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'],
 };
 
@@ -69,7 +69,7 @@ export const AI_TIMEOUT_MS: Record<AiCallKind, number> = {
   speech: 10_000,
   other: 12_000,
   // A batch of up to 15 items is made ahead of time, never while the class waits.
-  batch: 45_000,
+  batch: 65_000,
 };
 
 /**

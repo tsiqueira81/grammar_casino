@@ -9,7 +9,7 @@
 // (glm wrote first from PR #28 until it kept taking over 12 s, 2026-11-14.)
 // Keys live only in the server's secrets (Cloudflare Pages > Settings > Variables and Secrets).
 import { resolveGroqApiKey, callGroqChatCompletion, convertToStrictJsonSchema, extractJsonFromText, toStrictGroqResponseFormat } from '../utils/groqUtils';
-import { AI_CHAIN_BUDGET_MS, AI_TIMEOUT_MS, HEDGE_AFTER_MS, REASONING_HEADROOM_TOKENS, sentenceTiming, type SentenceUrgency, aiBreaker, aiModels, failureReason, isReasoningModel, parseRetryAfter, withTimeout, type AiCallKind, type AiMeta, type AiProvider, type BreakerKey } from './providers';
+import { AI_CHAIN_BUDGET_MS, AI_TIMEOUT_MS, AiTimeoutError, HEDGE_AFTER_MS, REASONING_HEADROOM_TOKENS, sentenceTiming, type SentenceUrgency, aiBreaker, aiModels, failureReason, isReasoningModel, parseRetryAfter, withTimeout, type AiCallKind, type AiMeta, type AiProvider, type BreakerKey } from './providers';
 
 export const NVIDIA_BASE_URL = 'https://integrate.api.nvidia.com/v1';
 
@@ -52,7 +52,7 @@ export interface ChainModel {
   breaker: BreakerKey;
   /** The model name (or, for Groq and Gemini, the first of the list it rotates through). */
   model: string;
-  call: (req: TextRequest, timeoutMs: number) => Promise<{ text: string; model: string; tokens?: number }>;
+  call: (req: TextRequest, timeoutMs: number, signal?: AbortSignal) => Promise<{ text: string; model: string; tokens?: number }>;
 }
 
 /** Removes a model's thinking (<think>...</think>) and finds the JSON when JSON was asked for. */
@@ -103,6 +103,7 @@ export interface OpenAiCallOptions extends TextRequest {
   /** 'schema': strict JSON schema; 'object': any JSON; 'prompt': JSON is asked for in words only. */
   jsonMode: 'schema' | 'object' | 'prompt';
   extraBody?: Record<string, unknown>;
+  signal?: AbortSignal;
 }
 
 /**
@@ -141,6 +142,7 @@ export async function callOpenAiCompatible(o: OpenAiCallOptions): Promise<{ text
       method: 'POST',
       headers: { Authorization: `Bearer ${o.apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      ...(o.signal ? { signal: o.signal } : {}),
     });
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
@@ -234,7 +236,7 @@ function nvidiaPairModel(role: 'writer' | 'checker'): ChainModel | null {
     provider: 'nvidia',
     breaker: role === 'writer' ? 'nvidia-writer' : 'nvidia-checker',
     model: models[0],
-    call: (req) =>
+    call: (req, _timeoutMs, signal) =>
       firstModelThatExists(models, (model) => {
         const isNemotron = /nemotron/i.test(model);
         const isKimi = /kimi/i.test(model);
@@ -247,6 +249,7 @@ function nvidiaPairModel(role: 'writer' | 'checker'): ChainModel | null {
           // and `enable_thinking: false`; Kimi uses top-level `reasoning_effort: 'low'` (no chat_template_kwargs).
           jsonMode: isNemotron ? 'prompt' : 'object',
           extraBody: isKimi ? undefined : isNemotron ? { chat_template_kwargs: { enable_thinking: false } } : NVIDIA_NO_THINKING,
+          signal,
         });
       }),
   };
@@ -263,7 +266,7 @@ function nemotronModel(): ChainModel | null {
     breaker: 'nemotron',
     model: models[0],
     // Nemotron 3 Ultra has no JSON mode; thinking is turned off so it answers quickly.
-    call: (req) =>
+    call: (req, _timeoutMs, signal) =>
       firstModelThatExists(models, (model) =>
         callOpenAiCompatible({
           ...req,
@@ -272,6 +275,7 @@ function nemotronModel(): ChainModel | null {
           model,
           jsonMode: 'prompt',
           extraBody: { chat_template_kwargs: { enable_thinking: false } },
+          signal,
         })
       ),
   };
@@ -402,13 +406,16 @@ export function stillBusyNote(key: BreakerKey, started: number, now: number = Da
   return `${key} still busy after ${((now - started) / 1000).toFixed(1)} s`;
 }
 
-/** Runs one model with its time limit and tells the breaker how it went. */
+/** Runs one model with its time limit, aborts stale fetches on timeout, and tells the breaker how it went. */
 export async function runOnce(model: ChainModel, req: TextRequest, timeoutMs: number) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
   try {
-    const out = await withTimeout(model.call(req, timeoutMs), timeoutMs, model.breaker);
+    const out = await withTimeout(model.call(req, timeoutMs, controller?.signal), timeoutMs, model.breaker);
     aiBreaker.recordSuccess(model.breaker);
     return out;
-  } catch (err: any) {
+  } catch (rawErr: any) {
+    controller?.abort();
+    const err = rawErr?.name === 'AbortError' ? new AiTimeoutError(model.breaker, timeoutMs) : rawErr;
     // A busy provider (429) rests at once, for as long as it asked, instead of being asked again.
     if (err?.status === 429) err.restedMs = aiBreaker.recordBusy(model.breaker, err.retryAfterMs);
     else aiBreaker.recordFailure(model.breaker);
@@ -563,7 +570,7 @@ export async function runWriterChain(
       lastError = err;
       Object.assign(run, { outcome: 'failed', tookMs: Date.now() - started - run.startedMs, reason: failureReason(err) });
       reasons.push(`${model.breaker} ${failureReason(err)}`);
-      console.warn(`[AI chain] ${model.breaker} failed, trying the next one:`, failureReason(err));
+      console.info(`[AI chain] ${model.breaker} failed, trying the next one:`, failureReason(err));
     }
   }
   const err: any =

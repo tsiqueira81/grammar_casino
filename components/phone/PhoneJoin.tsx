@@ -3,6 +3,7 @@
 import React from 'react';
 import { generateFriendlyName } from '../../utils/nameFilter';
 import { ArrowRight, Moon, Sun } from 'lucide-react';
+import CasinoTitle from '../CasinoTitle';
 
 export interface PhoneJoinProps {
   onToggleTheme: () => void;
@@ -45,7 +46,7 @@ export function PhoneJoin({
       <div className="game-container min-h-[100dvh] text-gc-ink flex justify-center">
         <div className="w-full max-w-md min-h-[100dvh] flex flex-col px-[22px] pt-5 pb-7 animate-gc-slide-up">
           <div className="flex items-center justify-between mb-6">
-            <p className="font-logo font-bold text-[17px] tracking-[0.08em] text-gc-gold m-0">Grammar Casino</p>
+            <CasinoTitle variant="compact" />
             <button
               type="button"
               onClick={onToggleTheme}

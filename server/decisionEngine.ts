@@ -1,4 +1,4 @@
-// Gemini Decision 1 server client & failover orchestrator.
+// Gemini Decision 2 server client & failover orchestrator.
 // Uses a dedicated `@google/genai` client pinned to `apiVersion: "v1beta"` and keyed by the active
 // API key so Cloudflare Pages per-request secrets never read a stale singleton.
 import { GoogleGenAI } from '@google/genai';
@@ -42,7 +42,7 @@ export type DecisionRunner = (
 let customDecisionRunner: DecisionRunner | null = null;
 let cachedDecisionsClient: { apiKey: string; client: GoogleGenAI } | null = null;
 
-/** Lets tests inject a deterministic mock Decision 1 runner without network calls. */
+/** Lets tests inject a deterministic mock Decision 2 runner without network calls. */
 export function setDecisionRunner(runner: DecisionRunner | null): void {
   customDecisionRunner = runner;
 }
@@ -151,7 +151,7 @@ async function callDecisionApi(
     );
     if (!result?.answers || typeof result.answers !== 'object') {
       const reason = result?.prompt_feedback?.block_reason || 'answers omitted';
-      const err: any = new Error(`Decision 1 blocked or empty (${reason})`);
+      const err: any = new Error(`Decision 2 blocked or empty (${reason})`);
       err.status = 400;
       err.isSafetyBlock = Boolean(result?.prompt_feedback);
       throw err;
@@ -185,9 +185,9 @@ async function callDecisionApi(
     const reason = failureReason(err);
     const isHardConfigError = isInvalidApiKeyError(err) || ((err?.status || err?.statusCode) === 400 && !err?.isSafetyBlock);
     if (isHardConfigError) {
-      console.warn('[Decision 1] config error, falling back:', reason, String(err?.message || '').slice(0, 200));
+      console.warn('[Decision 2] config error, falling back:', reason, String(err?.message || '').slice(0, 200));
     } else {
-      console.info('[Decision 1] falling back to text checker:', reason);
+      console.info('[Decision 2] falling back to text checker:', reason);
     }
     throw err;
   }
@@ -282,7 +282,7 @@ export interface BatchDecisionCheckOutcome {
 }
 
 /**
- * Primary blind check for up to 15 closed-ended batch items in ONE shared-input Decision 1 call.
+ * Primary blind check for up to 15 closed-ended batch items in ONE shared-input Decision 2 call.
  * On timeout, 429, or whole-batch 400 safety block, returns `{ used: false, note }` so `makeBatch`
  * falls back cleanly to the text checker chain.
  */
@@ -361,7 +361,7 @@ export interface BatchGradeDecisionOutcome {
 /**
  * Primary live-room batch grader for `verifyOpenClozeBatch` (KWT, Word Formation, Open Cloze).
  * Runs deterministic structural pre-gates locally first, then evaluates all remaining unique
- * candidates in one shared-input Decision 1 call.
+ * candidates in one shared-input Decision 2 call.
  */
 export async function gradeBatchWithDecision(
   params: BatchGradeParams,

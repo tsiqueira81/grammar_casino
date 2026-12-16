@@ -132,7 +132,7 @@ export function finishItem(data: any, type: ServerQuestionType): void {
 export interface BatchDeps {
   write: (req: { prompt: string; responseSchema: any; schemaName: string; maxCompletionTokens: number; kind: 'batch' }) => Promise<{ text: string; meta: AiMeta }>;
   checker: (meta: AiMeta) => { model: string; notes?: string[]; ask: ((prompt: string) => Promise<string>) | null };
-  /** Optional Gemini Decision 1 primary check for closed-ended batch types (binary, MC, KWT). */
+  /** Optional Gemini Decision 2 primary check for closed-ended batch types (binary, MC, KWT). */
   decisionCheck?: (entries: BlindCheckEntry[]) => Promise<{ used: boolean; verdicts?: Map<number, Verdict>; model?: string; note?: string }>;
 }
 
@@ -228,7 +228,7 @@ export async function makeBatch(payload: BatchPayload, deps: BatchDeps): Promise
     accepted.push({ slot, item });
   });
 
-  // Primary Decision 1 blind check for closed-ended formats (binary, MC, KWT) and contrastive Open Cloze in one call.
+  // Primary Decision 2 blind check for closed-ended formats (binary, MC, KWT) and contrastive Open Cloze in one call.
   const extraCheckNotes: string[] = [];
   if (accepted.length && deps.decisionCheck && supportsDecisionBlindCheck(type as QuestionType, contrastiveTargets)) {
     const batchTopic = clip(payload.settings.topic, 100);
@@ -259,7 +259,7 @@ export async function makeBatch(payload: BatchPayload, deps: BatchDeps): Promise
         rejected: slots.length - items.length,
         reasons,
         meta: response.meta,
-        checkedBy: dec.model || 'gemini-decision-1',
+        checkedBy: dec.model || 'gemini-decision-2',
         checkNotes: dec.note ? [dec.note] : [],
       };
     }

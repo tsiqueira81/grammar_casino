@@ -11,6 +11,7 @@ import { PlayerAvatar } from '../components/PlayerAvatar';
 import { CloudManagerTab } from '../components/CloudManagerModal';
 import { MultiplayerSeat } from '../utils/multiplayerProtocol';
 import { DEMO_BOT_COUNT } from '../game/demoBots';
+import CasinoTitle from '../components/CasinoTitle';
 
 export interface LobbyScreenProps {
   playerNameInputRef: React.RefObject<HTMLInputElement>;
@@ -97,13 +98,8 @@ export function LobbyScreen({
   const phonesConnected = Object.values(mpSeats).filter((s: MultiplayerSeat) => s.connected).length;
   return (
   <div className="w-full max-w-5xl px-4 pt-6 sm:pt-2 pb-8 animate-gc-fade">
-    {/* A smaller logo and one line */}
-    <header className="text-center mb-8">
-      <h1 className="font-logo text-gc-gold text-[40px] sm:text-[56px] leading-none font-semibold tracking-[0.06em]">
-        Grammar Casino
-      </h1>
-      <p className="mt-3 text-gc-lead text-gc-quiet">Place your bets on English grammar.</p>
-    </header>
+    {/* Monumental Monte Carlo marquee title */}
+    <CasinoTitle variant="hero" subtitle="Place your bets on English grammar." />
 
     {/* Two ways to play */}
     <div className="grid md:grid-cols-2 gap-4 mb-4">
