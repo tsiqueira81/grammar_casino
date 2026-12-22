@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#0f3d2e"/>
+  <circle cx="512" cy="512" r="470" fill="#b8860b"/>
+  <circle cx="512" cy="512" r="400" fill="#f5d77a"/>
+  <circle cx="512" cy="512" r="380" fill="#0f3d2e"/>
+  <rect x="868.9" y="650.5" width="90" height="56" rx="10" fill="#f5d77a"/><rect x="633.5" y="885.9" width="90" height="56" rx="10" fill="#f5d77a"/><rect x="300.5" y="885.9" width="90" height="56" rx="10" fill="#f5d77a"/><rect x="65.1" y="650.5" width="90" height="56" rx="10" fill="#f5d77a"/><rect x="65.1" y="317.5" width="90" height="56" rx="10" fill="#f5d77a"/><rect x="300.5" y="82.1" width="90" height="56" rx="10" fill="#f5d77a"/><rect x="633.5" y="82.1" width="90" height="56" rx="10" fill="#f5d77a"/><rect x="868.9" y="317.5" width="90" height="56" rx="10" fill="#f5d77a"/>
+  <circle cx="512" cy="512" r="210" fill="#f5d77a"/>
+  <text x="512" y="502" font-family="Georgia, 'Times New Roman', serif" font-size="300" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#0f3d2e">G</text>
+</svg>

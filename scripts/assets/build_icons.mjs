@@ -1,4 +1,4 @@
-// Package S7: the app icons and the share image, rendered from the game's own $500 chip.
+// Package S7: the app icons and the share image, rendered from the Grammar Casino logo (public/icons/logo.svg).
 //   node scripts/assets/build_icons.mjs     writes public/icons/*.png
 import http from 'node:http';
 import fs from 'node:fs';
