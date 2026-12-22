@@ -10,7 +10,7 @@ const KEYS = {
   GEMINI_API_KEY: 'AIza_test_gemini',
 };
 const TIMING_KEYS = ['AI_WRITER_ORDER', 'AI_BATCH_WRITER_ORDER', 'GROQ_TEXT_MODELS', 'GROQ_CHECKER_MODELS', 'AI_HEAD_START_MS', 'AI_SENTENCE_BUDGET_MS', 'AI_AHEAD_HEAD_START_MS', 'AI_AHEAD_BUDGET_MS', 'AI_HEDGE_AFTER_MS'];
-const OTHER_KEYS = ['AI_DECISION_ENABLED', 'GROQ_API_KEY_2', 'GROQ_API_KEYS', 'API_KEY', 'NVIDIA_BASE_URL', 'NVIDIA_WRITER_MODELS', 'NVIDIA_CHECKER_MODELS', 'NVIDIA_TEXT_MODELS', ...TIMING_KEYS];
+const OTHER_KEYS = ['AI_DECISION_ENABLED', 'GROQ_API_KEY_2', 'GROQ_API_KEYS', 'API_KEY', 'NVIDIA_BASE_URL', 'NVIDIA_WRITER_MODELS', 'NVIDIA_CHECKER_MODELS', 'NVIDIA_TEXT_MODELS', 'NVIDIA_BATCH_THINKING', ...TIMING_KEYS];
 const NEMOTRON_SUPER = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
 const KIMI = 'moonshotai/kimi-k3.1-pro';
 const GLM = 'z-ai/glm-5.3-flash';
@@ -790,7 +790,7 @@ describe('Groq writes first (2026-11-14, chosen by the teacher): qwen3.8-27b wri
     expect(superCall.body.reasoning_effort).toBeUndefined();
   });
 
-  it('a batch defaults to Nemotron 3.5 Super first (checked by Groq first, with glm fallback on 404), while live single hands stay Groq-first', async () => {
+  it('a batch defaults to Nemotron 3.5 Super first with thinking off (checked by Groq first, with glm fallback on 404), while live single hands stay Groq-first', async () => {
     expect(chain.writerChain('generate').map((m) => m.breaker)).toEqual(['groq', 'nvidia-writer', 'nemotron', 'gemini']);
     expect(chain.writerChain('batch').map((m) => m.breaker)).toEqual(['nvidia-writer', 'groq', 'nemotron', 'gemini']);
     expect(chain.writerChain('batch')[0].model).toBe(NEMOTRON_SUPER);
@@ -806,6 +806,28 @@ describe('Groq writes first (2026-11-14, chosen by the teacher): qwen3.8-27b wri
     expect(n.calls[0].body.reasoning_effort).toBeUndefined();
     expect(n.calls[1]).toMatchObject({ host: GROQ_HOST, model: 'openai/gpt-oss-120b' });
     expect(metaOf(res)).toMatchObject({ provider: 'nvidia', model: NEMOTRON_SUPER, verifiedBy: 'openai/gpt-oss-120b' });
+
+    // Opt-in NVIDIA_BATCH_THINKING=low adds reasoning headroom and falls back cleanly on HTTP 400
+    process.env.NVIDIA_BATCH_THINKING = 'low';
+    try {
+      const n400 = net((c) =>
+        c.model === NEMOTRON_SUPER && c.body.chat_template_kwargs?.reasoning_effort
+          ? fail(400)
+          : isChecker(c)
+            ? { answers: [{ grammatical: true, correction: item.text, acceptable: [] }] }
+            : { items: [{ ...item, slot: 0 }] }
+      );
+      const res400 = await ask({ action: 'generateSentenceBatch', settings: { topic: 'Present Perfect', level: 'B1', theme: 'Travel' }, questionType: 'binary', slots: [{ forceCorrect: true, subtype: null, theme: 'Travel' }] });
+      expect(res400.status).toBe(200);
+      const retryCalls = n400.calls.filter((c) => c.model === NEMOTRON_SUPER);
+      expect(retryCalls[0].body.max_tokens).toBe(400 + 650 + providers.REASONING_HEADROOM_TOKENS);
+      expect(retryCalls.map((c) => c.body.chat_template_kwargs)).toEqual([
+        { enable_thinking: true, reasoning_effort: 'low' },
+        { enable_thinking: false },
+      ]);
+    } finally {
+      delete process.env.NVIDIA_BATCH_THINKING;
+    }
 
     // 404 on Nemotron 3.5 Super automatically rotates to z-ai/glm-5.3-flash on the same NVIDIA writer step
     const n404 = net((c) =>

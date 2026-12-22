@@ -119,6 +119,7 @@ export async function callOpenAiCompatible(o: OpenAiCallOptions): Promise<{ text
   const thinks = isReasoningModel(o.model);
   let maxTokens = (o.maxCompletionTokens ?? 1024) + (thinks ? REASONING_HEADROOM_TOKENS : 0);
   let raisedTokens = false;
+  let extraBody = o.extraBody;
   for (let attempt = 0; attempt < 3; attempt++) {
     const body: Record<string, any> = {
       model: o.model,
@@ -134,7 +135,7 @@ export async function callOpenAiCompatible(o: OpenAiCallOptions): Promise<{ text
       temperature: o.temperature ?? 0.6,
       max_tokens: maxTokens,
       ...(thinks ? { reasoning_effort: 'low' } : {}),
-      ...(o.extraBody || {}),
+      ...(extraBody || {}),
     };
     if (wantJson && mode === 'schema') body.response_format = toStrictGroqResponseFormat(o.responseSchema, o.schemaName || 'grammar_casino_schema');
     if (wantJson && mode === 'object') body.response_format = { type: 'json_object' };
@@ -148,6 +149,11 @@ export async function callOpenAiCompatible(o: OpenAiCallOptions): Promise<{ text
       const errText = await res.text().catch(() => '');
       if (res.status === 400 && wantJson && mode !== 'prompt' && attempt === 0) {
         mode = 'prompt';
+        continue;
+      }
+      const chatKwargs = (extraBody as { chat_template_kwargs?: { reasoning_effort?: string } } | undefined)?.chat_template_kwargs;
+      if (res.status === 400 && chatKwargs?.reasoning_effort && attempt === 0) {
+        extraBody = { chat_template_kwargs: { enable_thinking: false } };
         continue;
       }
       const err: any = new Error(`HTTP ${res.status}: ${errText.slice(0, 200)}`);
@@ -223,9 +229,20 @@ async function firstModelThatExists(models: string[], run: (model: string) => Pr
 export const NVIDIA_NO_THINKING = { chat_template_kwargs: { enable_thinking: false, thinking: false } };
 
 /**
- * The primary pair (2026-11-14): glm writes on NVIDIA_API_KEY, minimax checks on
- * NVIDIA_CHECKER_API_KEY. Both are asked for JSON (json_object); a 400 sends it again with JSON
- * asked for in words.
+ * Reasoning mode for NVIDIA Nemotron ahead-of-time batches (default 'off' because NVIDIA NIM
+ * ignores reasoning_effort inside chat_template_kwargs and runs ~8x slower with full CoT;
+ * opt in with NVIDIA_BATCH_THINKING=low|medium|high). Live single hands always keep thinking off.
+ */
+function nvidiaBatchReasoningEffort(): 'off' | 'low' | 'medium' | 'high' {
+  const raw = env('NVIDIA_BATCH_THINKING').toLowerCase();
+  if (raw === 'medium' || raw === 'high' || raw === 'low') return raw;
+  return 'off';
+}
+
+/**
+ * The primary pair: Nemotron 3.5 Super (glm fallback) writes on NVIDIA_API_KEY, minimax checks on
+ * NVIDIA_CHECKER_API_KEY. Ahead-of-time Nemotron batches use low reasoning with extra token
+ * headroom; live single hands keep thinking off for speed.
  */
 function nvidiaPairModel(role: 'writer' | 'checker'): ChainModel | null {
   const key = role === 'writer' ? nvidiaKey() : nvidiaCheckerKey();
@@ -240,15 +257,25 @@ function nvidiaPairModel(role: 'writer' | 'checker'): ChainModel | null {
       firstModelThatExists(models, (model) => {
         const isNemotron = /nemotron/i.test(model);
         const isKimi = /kimi/i.test(model);
+        const batchEffort = isNemotron && role === 'writer' && req.kind === 'batch' ? nvidiaBatchReasoningEffort() : 'off';
+        const nemotronThinks = batchEffort !== 'off';
+        const nemotronExtra = nemotronThinks
+          ? { chat_template_kwargs: { enable_thinking: true, reasoning_effort: batchEffort } }
+          : { chat_template_kwargs: { enable_thinking: false } };
+        const maxCompletionTokens = nemotronThinks
+          ? Math.min(MAX_TOKENS_CEILING, (req.maxCompletionTokens ?? 1024) + REASONING_HEADROOM_TOKENS)
+          : req.maxCompletionTokens;
         return callOpenAiCompatible({
           ...req,
+          maxCompletionTokens,
           baseUrl: env('NVIDIA_BASE_URL') || NVIDIA_BASE_URL,
           apiKey: key,
           model,
-          // Nemotron models on NVIDIA work fastest and cleanest with prompt-embedded JSON schema
-          // and `enable_thinking: false`; Kimi uses top-level `reasoning_effort: 'low'` (no chat_template_kwargs).
+          // Nemotron models on NVIDIA work cleanest with prompt-embedded JSON schema;
+          // ahead-of-time batches use low reasoning, live single hands keep thinking off.
+          // Kimi uses top-level `reasoning_effort: 'low'` (no chat_template_kwargs).
           jsonMode: isNemotron ? 'prompt' : 'object',
-          extraBody: isKimi ? undefined : isNemotron ? { chat_template_kwargs: { enable_thinking: false } } : NVIDIA_NO_THINKING,
+          extraBody: isKimi ? undefined : isNemotron ? nemotronExtra : NVIDIA_NO_THINKING,
           signal,
         });
       }),
